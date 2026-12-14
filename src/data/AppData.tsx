@@ -6,6 +6,8 @@ import type { Backup, Checkin, Day, Entry, Food, Meal, Measurement, NewEntry, Pr
 
 /** Số ngày nhật ký ăn được tải sẵn khi mở app (đủ cho check-in và bảng theo tuần). */
 export const ENTRY_WINDOW_DAYS = 120;
+/** Quay lại app sau ít nhất ngần này thì tải lại dữ liệu (có thể đã ghi trên máy khác). */
+export const REFRESH_AFTER_MS = 30_000;
 
 export interface AppData {
   profile: Profile | null;
@@ -72,27 +74,39 @@ export function AppDataProvider({ store, now, children }: { store: Store; now: (
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sync, setSync] = useState<AppValue['sync']>({ state: 'idle', at: null });
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+  // "Hôm nay" theo đồng hồ, cập nhật khi quay lại app: app để mở qua đêm không được ghi vào ngày hôm qua
+  const [today, setToday] = useState(() => localDateKey(now()));
   const inflight = useRef<Promise<void> | null>(null);
+  const refreshing = useRef(false);
   const sessionEmail = useRef<string | null | undefined>(undefined);
   const dataRef = useRef(data);
   dataRef.current = data;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const loadedAt = useRef(0);
+  const writes = useRef(0);
+
+  const fetchAll = useCallback(async (): Promise<AppData> => {
+    const from = addDays(localDateKey(now()), -ENTRY_WINDOW_DAYS);
+    const [profile, foods, entries, weights, measurements, days, checkins] = await Promise.all([
+      store.getProfile(),
+      store.listFoods(),
+      store.listEntries(from, '9999-12-31'),
+      store.listWeights(),
+      store.listMeasurements(),
+      store.listDays(),
+      store.listCheckins(),
+    ]);
+    return { profile, foods, entries, weights, measurements, days, checkins };
+  }, [store, now]);
 
   const load = useCallback((): Promise<void> => {
     if (inflight.current) return inflight.current;
     const p = (async () => {
       setLoadError(null);
       try {
-        const from = addDays(localDateKey(now()), -ENTRY_WINDOW_DAYS);
-        const [profile, foods, entries, weights, measurements, days, checkins] = await Promise.all([
-          store.getProfile(),
-          store.listFoods(),
-          store.listEntries(from, '9999-12-31'),
-          store.listWeights(),
-          store.listMeasurements(),
-          store.listDays(),
-          store.listCheckins(),
-        ]);
-        setData({ profile, foods, entries, weights, measurements, days, checkins });
+        setData(await fetchAll());
+        loadedAt.current = now().getTime();
         setSync({ state: 'synced', at: Date.now() });
         setPhase('ready');
       } catch (e) {
@@ -104,7 +118,45 @@ export function AppDataProvider({ store, now, children }: { store: Store; now: (
     })();
     inflight.current = p;
     return p;
-  }, [store, now]);
+  }, [fetchAll, now]);
+
+  /** Tải lại lặng lẽ (không màn chờ, không màn lỗi). Bỏ kết quả nếu trong lúc tải bạn vừa lưu gì đó. */
+  const refresh = useCallback(async (): Promise<void> => {
+    if (inflight.current || refreshing.current) return;
+    refreshing.current = true;
+    const started = writes.current;
+    try {
+      const fresh = await fetchAll();
+      if (writes.current !== started || inflight.current) return;
+      setData(fresh);
+      loadedAt.current = now().getTime();
+      setSync({ state: 'synced', at: Date.now() });
+    } catch {
+      setSync((s) => ({ ...s, state: 'error' }));
+    } finally {
+      refreshing.current = false;
+    }
+  }, [fetchAll, now]);
+
+  useEffect(() => {
+    const wake = () => {
+      if (document.visibilityState === 'hidden') return;
+      setToday(localDateKey(now()));
+      if (phaseRef.current === 'error') void load();
+      else if (phaseRef.current === 'ready' && now().getTime() - loadedAt.current >= REFRESH_AFTER_MS) void refresh();
+    };
+    const tick = () => setToday(localDateKey(now()));
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('focus', wake);
+    window.addEventListener('online', wake);
+    const timer = setInterval(tick, 60_000);
+    return () => {
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('focus', wake);
+      window.removeEventListener('online', wake);
+      clearInterval(timer);
+    };
+  }, [now, load, refresh]);
 
   useEffect(() => {
     let alive = true;
@@ -143,6 +195,7 @@ export function AppDataProvider({ store, now, children }: { store: Store; now: (
 
   /** Mọi thao tác ghi đi qua đây: cập nhật trạng thái đồng bộ, lỗi được ném lại cho màn hình giữ nguyên form. */
   const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T> => {
+    writes.current += 1;
     setSync((s) => ({ ...s, state: 'saving' }));
     try {
       const r = await fn();
@@ -291,14 +344,14 @@ export function AppDataProvider({ store, now, children }: { store: Store; now: (
       phase,
       email,
       loadError,
-      today: localDateKey(now()),
+      today,
       now,
       sync,
       online,
       storeKind: store.kind,
       actions,
     }),
-    [data, phase, email, loadError, now, sync, online, store.kind, actions],
+    [data, phase, email, loadError, today, now, sync, online, store.kind, actions],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
