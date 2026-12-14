@@ -7,3 +7,4 @@ dev-dist
 shots/
 *.log
 *.tsbuildinfo
+dist-demo/

@@ -7,7 +7,6 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Calo',
         short_name: 'Calo',
@@ -16,7 +15,7 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        theme_color: '#111418',
+        theme_color: '#E7EBEF',
         background_color: '#E7EBEF',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
