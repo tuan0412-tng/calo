@@ -37,3 +37,31 @@ test('once the protein gap is covered, the lighter dish ranks first', () => {
 test('nothing fits a tiny budget', () => {
   expect(suggestDinner({ ...remaining, kcal: 200 }, 92, seedFoodList())).toEqual([]);
 });
+
+const withAddOn = (f: Food, label: string, kcal: number, protein: number): Food => ({
+  ...f,
+  addOns: [...f.addOns, { label, macros: { kcal, protein, carb: 0, fat: 0 } }],
+});
+
+test('a protein add-on is suggested when it closes more of the gap and still fits', () => {
+  const pho = withAddOn(dish('Phở bò tái', 420, 26, 'x'), '+ 2 trứng luộc', 150, 12);
+  const [s] = suggestDinner(remaining, 92, [pho]);
+  expect(s.addOns.map((a) => a.label)).toEqual(['+ 2 trứng luộc']);
+  expect(s.macros).toMatchObject({ kcal: 570, protein: 38 });
+});
+
+test('no add-on when the dish alone covers the gap or the add-on would bust the budget', () => {
+  const pho = withAddOn(dish('Phở bò tái', 420, 26, 'x'), '+ 2 trứng luộc', 150, 12);
+  expect(suggestDinner(remaining, 20, [pho])[0].addOns).toEqual([]);
+  expect(suggestDinner({ ...remaining, kcal: 500 }, 92, [pho])[0].addOns).toEqual([]);
+});
+
+test('add-ons with little protein are never suggested', () => {
+  const pho = withAddOn(dish('Phở bò tái', 420, 26, 'x'), '+ thêm bánh', 110, 2);
+  expect(suggestDinner(remaining, 92, [pho])[0].addOns).toEqual([]);
+});
+
+test('dishes already eaten that day are left out', () => {
+  const foods = [dish('Cơm tấm', 780, 38, 'x'), dish('Cơm gà', 650, 42, 'x'), dish('Phở', 420, 26, 'x'), dish('Bún', 510, 28, 'x')];
+  expect(suggestDinner(remaining, 92, foods, { exclude: ['Cơm tấm'] }).map((s) => s.food.name)).toEqual(['Cơm gà', 'Bún', 'Phở']);
+});
