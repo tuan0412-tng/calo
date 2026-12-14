@@ -1,5 +1,5 @@
-import { componentsTotal, entryMacros, scaleMacros, sumMacros } from '../src/lib/portion';
-import type { Unit } from '../src/data/types';
+import { componentsTotal, defaultUnit, entryMacros, scaleMacros, sumMacros, unitText } from '../src/lib/portion';
+import type { Food, Unit } from '../src/data/types';
 
 const phoToVua: Unit = { id: 'u1', label: 'tô vừa', grams: 520, macros: { kcal: 420, protein: 26, carb: 55, fat: 10 }, mine: false };
 const eggs = { label: '+ 2 trứng luộc', macros: { kcal: 150, protein: 12, carb: 1, fat: 10 } };
@@ -29,4 +29,14 @@ test('sumMacros and componentsTotal', () => {
 test('scaleMacros changes a logged entry to a new portion', () => {
   expect(scaleMacros({ kcal: 780, protein: 38, carb: 92, fat: 30 }, 1, 1.5)).toEqual({ kcal: 1170, protein: 57, carb: 138, fat: 45 });
   expect(scaleMacros({ kcal: 570, protein: 38, carb: 56, fat: 20 }, 2, 1)).toEqual({ kcal: 285, protein: 19, carb: 28, fat: 10 });
+});
+
+test('a unit marked "của tôi" is the default and reads with its grams', () => {
+  const bowl: Unit = { id: 'u2', label: '1 chén', grams: 160, macros: { kcal: 210, protein: 4, carb: 46, fat: 0 }, mine: true };
+  const rice = { units: [phoToVua, bowl] } as Food;
+  expect(defaultUnit(rice)).toBe(bowl);
+  expect(defaultUnit({ units: [phoToVua] } as Food)).toBe(phoToVua);
+  expect(unitText(bowl)).toBe('1 chén của tôi · 160 g');
+  expect(unitText({ ...bowl, grams: null })).toBe('1 chén của tôi');
+  expect(unitText(phoToVua)).toBe('tô vừa');
 });

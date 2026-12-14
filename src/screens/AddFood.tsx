@@ -4,9 +4,10 @@ import { useApp } from '../data/AppData';
 import type { Food, Macros, Meal, NewEntry } from '../data/types';
 import { targetsFor } from '../lib/calc';
 import { addDays, defaultMeal, fmtDayLabel, fmtInt, fmtShortDate, parseViNumber } from '../lib/format';
-import { entryMacros, sumMacros } from '../lib/portion';
+import { defaultUnit, entryMacros, sumMacros, unitText } from '../lib/portion';
 import { searchFoods } from '../lib/search';
 import { ErrorNote } from '../ui/ErrorNote';
+import { TRUST_LABEL } from '../ui/labels';
 import { Icon } from '../ui/icons';
 import { Bar, MacroRow } from '../ui/Meters';
 import { ServingPicker } from '../ui/ServingPicker';
@@ -25,9 +26,12 @@ const MEALS: { meal: Meal; label: string; word: string }[] = [
   { meal: 'dinner', label: 'Tối', word: 'tối' },
   { meal: 'extra', label: 'Phụ', word: 'phụ' },
 ];
-export const TRUST_LABEL: Record<Food['trust'], string> = { weighed: 'Đã cân', reference: 'Tham khảo', custom: 'Tự tạo' };
 const SAVE_FAILED = 'Chưa lưu được — kiểm tra mạng rồi thử lại';
 const isMeal = (s: string | null): s is Meal => s === 'lunch' || s === 'dinner' || s === 'extra';
+const optionUnit = (f: Food) => {
+  const u = defaultUnit(f);
+  return u ? unitText(u) : '';
+};
 const MOBILE = '(max-width: 899.98px)';
 
 export function AddFood() {
@@ -54,6 +58,9 @@ export function AddFood() {
   const saveRef = useRef<(() => void) | null>(null);
 
   const query = q.trim();
+  // Tạo món mới từ đây: lưu xong quay lại đúng bữa, đúng ngày, món mới được chọn sẵn
+  const addressNow = `/add?${new URLSearchParams({ meal, ...(isToday ? {} : { date }), ...(query ? { q: query } : {}) })}`;
+  const createLink = `/library/new?${new URLSearchParams({ ...(query ? { name: query } : {}), back: addressNow })}`;
   const list = useMemo(() => {
     if (query) return searchFoods(foods, query, 20);
     if (tab === 'fav') return foods.filter((f) => f.favorite);
@@ -224,12 +231,12 @@ export function AddFood() {
                   <span className="grow">
                     <span className="food-name">{f.name}</span>
                     <span className="sub">
-                      {f.units[0]?.label} · {TRUST_LABEL[f.trust]}
+                      {optionUnit(f)} · {TRUST_LABEL[f.trust]}
                     </span>
                   </span>
                   <span className="end">
-                    <b className="num">{fmtInt(f.units[0]?.macros.kcal ?? 0)}</b>
-                    <span className="sub">P {fmtInt(f.units[0]?.macros.protein ?? 0)}</span>
+                    <b className="num">{fmtInt(defaultUnit(f)?.macros.kcal ?? 0)}</b>
+                    <span className="sub">P {fmtInt(defaultUnit(f)?.macros.protein ?? 0)}</span>
                   </span>
                 </li>
               ))}
@@ -290,7 +297,7 @@ export function AddFood() {
               Gõ nhanh kcal
             </button>{' '}
             hoặc{' '}
-            <Link to="/library/new" className="link-btn">
+            <Link to={createLink} state={{ inApp: true }} className="link-btn">
               tạo món mới
             </Link>
             .
@@ -311,8 +318,8 @@ function Detail({ food, mealLabel, eaten, goal, initialAddOns, saveRef, onSave, 
   onSave: (n: Omit<NewEntry, 'date' | 'meal'>) => Promise<void>;
   onFavorite: () => void;
 }) {
-  const [unitId, setUnitId] = useState(food.units[0]?.id ?? '');
-  const unit = food.units.find((u) => u.id === unitId) ?? food.units[0];
+  const [unitId, setUnitId] = useState(defaultUnit(food)?.id ?? '');
+  const unit = food.units.find((u) => u.id === unitId) ?? defaultUnit(food);
   const [qty, setQty] = useState<number | null>(1);
   const [chosen, setChosen] = useState<string[]>(() => initialAddOns.filter((l) => food.addOns.some((a) => a.label === l)));
   const [busy, setBusy] = useState(false);

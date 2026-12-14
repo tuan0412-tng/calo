@@ -94,3 +94,15 @@ export function defaultMeal(d: Date): Meal {
   if (h < 23) return 'dinner';
   return 'extra';
 }
+
+/** "Ăn gần nhất": Hôm nay · Hôm qua · 3 ngày trước · Tuần trước · 2 tuần trước · 2 tháng trước. */
+export function fmtAgo(date: string | null, today: string): string {
+  if (!date) return 'Chưa ăn';
+  const n = daysBetween(date, today);
+  if (n <= 0) return 'Hôm nay';
+  if (n === 1) return 'Hôm qua';
+  if (n < 7) return `${n} ngày trước`;
+  if (n < 14) return 'Tuần trước';
+  if (n < 60) return `${Math.floor(n / 7)} tuần trước`;
+  return `${Math.floor(n / 30)} tháng trước`;
+}

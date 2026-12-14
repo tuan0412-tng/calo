@@ -96,8 +96,9 @@ export function AppRoutes() {
         <Route index element={<Today />} />
         <Route path="add" element={<AddFood />} />
         <Route path="progress" element={<Progress />} />
-        <Route path="library" element={<Library />} />
-        <Route path="library/:id" element={<EditFood />} />
+        <Route path="library" element={<Library />}>
+          <Route path=":id" element={<EditFood />} />
+        </Route>
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

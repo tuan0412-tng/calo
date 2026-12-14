@@ -1,4 +1,4 @@
-import type { AddOn, Component, Macros, Unit } from '../data/types';
+import type { AddOn, Component, Food, Macros, Unit } from '../data/types';
 
 const ZERO: Macros = { kcal: 0, protein: 0, carb: 0, fat: 0 };
 const roundAll = (m: Macros): Macros => ({
@@ -36,4 +36,17 @@ export function componentsTotal(components: Component[]): Macros {
 export function scaleMacros(m: Macros, fromQty: number, toQty: number): Macros {
   const f = toQty / fromQty;
   return roundAll({ kcal: m.kcal * f, protein: m.protein * f, carb: m.carb * f, fat: m.fat * f });
+}
+
+/** Khẩu phần mặc định khi ghi: khẩu phần "của tôi" (đã tự cân) nếu có, không thì khẩu phần đầu tiên. */
+export function defaultUnit(food: Pick<Food, 'units'>): Unit | undefined {
+  return food.units.find((u) => u.mine) ?? food.units[0];
+}
+
+const gramsFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+
+/** Tên khẩu phần để hiển thị: "1 chén của tôi · 160 g" cho khẩu phần tự cân. */
+export function unitText(u: Unit): string {
+  if (!u.mine) return u.label;
+  return u.grams ? `${u.label} của tôi · ${gramsFmt.format(u.grams)} g` : `${u.label} của tôi`;
 }

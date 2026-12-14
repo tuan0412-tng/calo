@@ -1,5 +1,5 @@
 import {
-  addDays, daysBetween, fmtDayLabel, fmtDec, fmtInt, fmtMonthPart, fmtShortDate, localDateKey, parseViNumber, weekdayOf, fmtTime, defaultMeal,
+  addDays, daysBetween, fmtDayLabel, fmtDec, fmtInt, fmtMonthPart, fmtShortDate, localDateKey, parseViNumber, weekdayOf, fmtTime, defaultMeal, fmtAgo,
 } from '../src/lib/format';
 
 describe('parseViNumber', () => {
@@ -62,4 +62,17 @@ test('defaultMeal follows the clock in Vietnam', () => {
   expect(defaultMeal(new Date('2026-12-24T07:59:00Z'))).toBe('lunch'); // 14:59
   expect(defaultMeal(new Date('2026-12-24T09:00:00Z'))).toBe('dinner'); // 16:00
   expect(defaultMeal(new Date('2026-12-24T16:30:00Z'))).toBe('extra'); // 23:30
+});
+
+test('fmtAgo: how long ago, in words', () => {
+  const today = '2026-12-24';
+  expect(fmtAgo(null, today)).toBe('Chưa ăn');
+  expect(fmtAgo('2026-12-24', today)).toBe('Hôm nay');
+  expect(fmtAgo('2026-12-23', today)).toBe('Hôm qua');
+  expect(fmtAgo('2026-12-21', today)).toBe('3 ngày trước');
+  expect(fmtAgo('2026-12-17', today)).toBe('Tuần trước');
+  expect(fmtAgo('2026-12-11', today)).toBe('Tuần trước');
+  expect(fmtAgo('2026-12-10', today)).toBe('2 tuần trước');
+  expect(fmtAgo('2026-10-26', today)).toBe('8 tuần trước');
+  expect(fmtAgo('2026-10-25', today)).toBe('2 tháng trước');
 });
