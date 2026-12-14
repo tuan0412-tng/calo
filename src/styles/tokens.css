@@ -1,0 +1,28 @@
+:root {
+  --bg: #E7EBEF;
+  --bg-desk: #DDE3E9;
+  --card: #FFFFFF;
+  --card-2: #F6F8FA;
+  --line: #E2E7EC;
+  --line-strong: #D6DCE2;
+  --ink: #111418;
+  --ink-2: #3A4552;
+  --muted: #5E6875;
+  --protein: #3B5BDB;
+  --protein-chip: #DCE4FB;
+  --protein-chip-ink: #22378F;
+  --ok: #1F7A4D;
+  --ok-chip: #DDF1E6;
+  --warn: #8A5A00;
+  --warn-chip: #F6EBD3;
+  --info: #22378F;
+  --danger: #B3261E;
+  --danger-chip: #F9E1DF;
+  --r-card: 28px;
+  --r-inner: 20px;
+  --r-field: 14px;
+  --r-pill: 999px;
+  --shadow: 0 10px 30px rgba(40, 55, 75, 0.10);
+  --shadow-nav: 0 8px 24px rgba(40, 55, 75, 0.12);
+  --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

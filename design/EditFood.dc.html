@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tạo / sửa món</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111418}a:hover{color:#3B5BDB}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; box-sizing: border-box; background: #E7EBEF; font-family: 'Be Vietnam Pro', sans-serif; color: #111418; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a href="Library.dc.html" aria-label="Quay lại kho món" style="width: 44px; height: 44px; border-radius: 22px; background: #D6DCE2; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111418" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <span style="font-size: 15px; font-weight: 600">Tạo món</span>
+    <span style="width: 44px"></span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.6); padding: 4px; border-radius: 18px; font-size: 14px; text-align: center">
+    <span style="padding: 10px 0; border-radius: 14px">Nhập tay</span>
+    <span style="padding: 10px 0; border-radius: 14px; background: #111418; color: #FFFFFF; font-weight: 600">Ghép thành phần</span>
+  </div>
+  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Tên món<input value="Cơm tấm sườn trứng (quán đầu hẻm)" style="height: 48px; border-radius: 16px; border: none; padding: 0 14px; font: inherit; font-size: 15px; color: #111418"></label>
+
+  <div style="background: #FFFFFF; border-radius: 24px; padding: 6px 16px 12px; display: flex; flex-direction: column">
+    <sc-for list="{{parts}}" as="p" hint-placeholder-count="5">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #EEF1F4">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{p.name}}</span><span style="font-size: 12px; color: #5E6875">{{p.qty}}</span></div>
+        <div style="text-align: right; font-size: 14px"><b>{{p.kcal}}</b><div style="font-size: 12px; color: #5E6875">P {{p.p}}</div></div>
+      </div>
+    </sc-for>
+    <button style="margin-top: 10px; height: 44px; border-radius: 14px; border: 1px dashed #C3CBD4; background: transparent; font: inherit; font-size: 14px">+ Thêm thành phần</button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #5E6875">Độ tin cậy của số liệu</span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 14px">
+      <button style="height: 44px; border-radius: 14px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit">Tham khảo</button>
+      <button style="height: 44px; border-radius: 14px; border: none; background: #111418; color: #FFFFFF; font: inherit; font-weight: 600">Đã cân</button>
+    </div>
+  </div>
+  <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; background: rgba(255,255,255,0.6); padding: 12px 14px; border-radius: 16px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #111418">Lưu thêm vào Bữa quen (1 chạm)</label>
+
+  <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center">
+    <div><div style="font-size: 20px; font-weight: 700">780</div><div style="font-size: 11px; color: #5E6875">kcal / dĩa</div></div>
+    <div><div style="font-size: 20px; font-weight: 700; color: #3B5BDB">38</div><div style="font-size: 11px; color: #5E6875">Protein g</div></div>
+    <div><div style="font-size: 20px; font-weight: 700">92</div><div style="font-size: 11px; color: #5E6875">Carb g</div></div>
+    <div><div style="font-size: 20px; font-weight: 700">30</div><div style="font-size: 11px; color: #5E6875">Fat g</div></div>
+  </div>
+  <a href="Library.dc.html" style="margin-top: auto; height: 56px; border-radius: 28px; background: #111418; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Lưu món</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      ['Cơm tấm', '200 g', 260, 4], ['Sườn nướng', '1 miếng · 120 g', 300, 28], ['Trứng ốp la', '1 quả', 90, 6],
+      ['Mỡ hành + đồ chua', '1 phần', 70, 0], ['Nước mắm pha', '3 muỗng', 60, 0]
+    ];
+    return { parts: rows.map(r => ({ name: r[0], qty: r[1], kcal: r[2], p: r[3] })) };
+  }
+}
+</script>
+</body>
+</html>

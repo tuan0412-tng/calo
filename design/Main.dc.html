@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hôm nay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111418}a:hover{color:#3B5BDB}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #E7EBEF; font-family: 'Be Vietnam Pro', sans-serif; color: #111418; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 28px 20px 0; display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div>
+        <h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.5px">Hôm nay</h1>
+        <p style="margin: 2px 0 0; font-size: 18px; color: #5E6875">Thứ Năm, 24/12</p>
+      </div>
+      <button aria-label="Cài đặt" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #D6DCE2; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111418" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.55); border-radius: 20px; padding: 8px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 14px; background: {{d.bg}}; color: {{d.fg}}">
+          <span style="font-size: 11px; font-weight: 500; opacity: 0.75">{{d.w}}</span>
+          <span style="font-size: 16px; font-weight: 600">{{d.n}}</span>
+          <span style="width: 5px; height: 5px; border-radius: 3px; background: {{d.dot}}"></span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 28px; padding: 22px; box-shadow: 0 10px 30px rgba(40,55,75,0.10); display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; align-items: center; gap: 20px">
+        <div style="position: relative; width: 132px; height: 132px; flex-shrink: 0">
+          <svg role="img" aria-label="Đã ăn 780 trên 1.800 kcal" width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="#E7EBEF" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="#111418" stroke-width="12" stroke-linecap="round" stroke-dasharray="152 352" transform="rotate(-90 66 66)"/></svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+            <span style="font-size: 26px; font-weight: 700; letter-spacing: -0.5px">1.020</span>
+            <span style="font-size: 12px; color: #5E6875">kcal còn lại</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+          <div><div style="color: #5E6875; font-size: 12px">Mục tiêu</div><div style="font-weight: 600">1.800 kcal</div></div>
+          <div><div style="color: #5E6875; font-size: 12px">Đã ăn</div><div style="font-weight: 600">780 kcal</div></div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #2E3A48; background: #EEF1F4; padding: 6px 10px; border-radius: 12px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111418" stroke-width="2" stroke-linecap="round"><path d="M6 4v16M18 4v16M3 8h6M15 8h6M3 16h6M15 16h6M9 12h6"/></svg>Có tập hôm nay</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">Protein</span><span style="font-size: 14px"><b>38</b> / 130 g · <span style="color: #3B5BDB; font-weight: 600">thiếu 92 g</span></span></div>
+        <div style="height: 12px; background: #E7EBEF; border-radius: 6px; overflow: hidden"><div style="width: 29%; height: 100%; background: #3B5BDB; border-radius: 6px"></div></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; font-size: 13px; color: #5E6875">
+        <div style="display: flex; flex-direction: column; gap: 6px"><span>Carb 96 / 195 g</span><div style="height: 6px; background: #E7EBEF; border-radius: 3px"><div style="width: 49%; height: 100%; background: #8A96A3; border-radius: 3px"></div></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span>Fat 22 / 55 g</span><div style="height: 6px; background: #E7EBEF; border-radius: 3px"><div style="width: 40%; height: 100%; background: #8A96A3; border-radius: 3px"></div></div></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="background: rgba(255,255,255,0.75); border-radius: 22px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center">
+        <div><div style="font-size: 12px; color: #5E6875">Trưa</div><div style="font-size: 15px; font-weight: 600">Cơm tấm sườn trứng</div><div style="font-size: 12px; color: #5E6875">1 dĩa · P 38 g</div></div>
+        <span style="font-size: 16px; font-weight: 600">780</span>
+      </div>
+      <div style="background: rgba(255,255,255,0.75); border-radius: 22px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <div><div style="font-size: 12px; color: #5E6875">Tối</div><div style="font-size: 14px; color: #2E3A48">Gợi ý: Phở bò tái + 2 trứng luộc</div><div style="font-size: 12px; color: #3B5BDB">≈ 570 kcal · P 38 g</div></div>
+        <a href="AddFood.dc.html" aria-label="Thêm món vào bữa tối" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #111418; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+      </div>
+      <div style="background: rgba(255,255,255,0.45); border-radius: 22px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center">
+        <div><div style="font-size: 12px; color: #5E6875">Phụ</div><div style="font-size: 14px; color: #5E6875">Sáng, sau tập, đồ uống</div></div>
+        <span style="font-size: 13px; font-weight: 600">+ Thêm</span>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #2E3A48; padding: 0 4px">
+      <span>Cân sáng nay <b>67,4 kg</b></span>
+      <span>Xu hướng <b>67,8</b> · −0,4/tuần</span>
+    </div>
+  </div>
+
+  <nav style="margin: 12px 16px 20px; height: 68px; background: #FFFFFF; border-radius: 34px; box-shadow: 0 8px 24px rgba(40,55,75,0.12); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <a href="Main.dc.html" aria-label="Hôm nay" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #111418; font-weight: 600"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/></svg>Hôm nay</a>
+    <a href="Progress.dc.html" aria-label="Tiến độ" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #6B7684"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-6 4 3 7-9"/></svg>Tiến độ</a>
+    <a href="AddFood.dc.html" aria-label="Thêm món" style="width: 52px; height: 52px; border-radius: 26px; background: #111418; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+    <a href="AddFood.dc.html" aria-label="Kho món" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #6B7684"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Kho món</a>
+    <a href="Progress.dc.html" aria-label="Cài đặt" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #6B7684"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Cài đặt</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ws = ['T2','T3','T4','T5','T6','T7','CN'];
+    const ns = [21,22,23,24,25,26,27];
+    return { days: ws.map((w, i) => ({ w, n: ns[i], bg: i === 3 ? '#111418' : 'transparent', fg: i === 3 ? '#FFFFFF' : '#111418', dot: i < 3 ? '#3B5BDB' : (i === 3 ? '#FFFFFF' : 'transparent') })) };
+  }
+}
+</script>
+</body>
+</html>

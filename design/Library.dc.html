@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kho món</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111418}a:hover{color:#3B5BDB}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #E7EBEF; font-family: 'Be Vietnam Pro', sans-serif; color: #111418; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 28px 20px 0; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div>
+        <h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.5px">Kho món</h1>
+        <p style="margin: 2px 0 0; font-size: 15px; color: #5E6875">48 món · 6 bữa quen · 9 đã cân</p>
+      </div>
+      <a href="EditFood.dc.html" aria-label="Tạo món mới" style="width: 44px; height: 44px; border-radius: 22px; background: #111418; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+    </div>
+    <label for="lq" style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border-radius: 18px; padding: 0 16px; height: 48px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6875" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>
+      <input id="lq" placeholder="Tìm món (gõ không dấu cũng được)" style="flex-grow: 1; border: none; outline: none; font: inherit; font-size: 15px; background: transparent">
+    </label>
+    <div style="display: flex; gap: 8px; font-size: 13px">
+      <span style="padding: 8px 14px; border-radius: 16px; background: #111418; color: #FFFFFF; font-weight: 600">Tất cả</span>
+      <span style="padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,0.7)">Bữa quen</span>
+      <span style="padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,0.7)">Tự tạo</span>
+      <span style="padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,0.7)">Đồ uống</span>
+    </div>
+
+    <div style="background: #111418; color: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center">
+      <div><div style="font-size: 12px; opacity: 0.7">Bữa quen · 1 chạm</div><div style="font-size: 15px; font-weight: 600">Cơm VP thường ngày</div><div style="font-size: 12px; opacity: 0.7">Cơm 1,5 chén + gà kho + rau luộc</div></div>
+      <div style="text-align: right"><div style="font-weight: 700">640</div><div style="font-size: 12px; opacity: 0.7">P 36</div></div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 24px; padding: 4px 16px; display: flex; flex-direction: column">
+      <sc-for list="{{foods}}" as="f" hint-placeholder-count="7">
+        <a href="EditFood.dc.html" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEF1F4; text-decoration: none; color: #111418">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 500">{{f.name}}</span>
+            <span style="font-size: 12px; color: #5E6875">{{f.unit}} · <span style="color: {{f.tc}}">{{f.trust}}</span></span>
+          </div>
+          <div style="text-align: right"><div style="font-size: 15px; font-weight: 600">{{f.kcal}}</div><div style="font-size: 12px; color: #5E6875">P {{f.p}}</div></div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="margin: 12px 16px 20px; height: 68px; background: #FFFFFF; border-radius: 34px; box-shadow: 0 8px 24px rgba(40,55,75,0.12); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #6B7684"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/></svg>Hôm nay</a>
+    <a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #6B7684"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-6 4 3 7-9"/></svg>Tiến độ</a>
+    <a href="AddFood.dc.html" aria-label="Thêm món" style="width: 52px; height: 52px; border-radius: 26px; background: #111418; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+    <a href="Library.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #111418; font-weight: 600"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Kho món</a>
+    <a href="Settings.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-decoration: none; color: #6B7684"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Cài đặt</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = { c: ['Đã cân', '#1F7A4D'], r: ['Tham khảo', '#8A5A00'], u: ['Tự tạo', '#22378F'] };
+    const rows = [
+      ['Cơm tấm sườn trứng', '1 dĩa', 780, 38, 'c'],
+      ['Phở bò tái', 'tô vừa', 420, 26, 'c'],
+      ['Cơm trắng', '1 chén của tôi · 160 g', 210, 4, 'c'],
+      ['Bún bò Huế', '1 tô', 510, 28, 'r'],
+      ['Bánh mì chả lụa', '1 ổ', 400, 15, 'r'],
+      ['Sáng protein', '3 trứng + sữa tươi', 340, 25, 'u'],
+      ['Trà sữa trân châu', 'ly M, 50% đường', 380, 4, 'r']
+    ];
+    return { foods: rows.map(r => ({ name: r[0], unit: r[1], kcal: r[2], p: r[3], trust: t[r[4]][0], tc: t[r[4]][1] })) };
+  }
+}
+</script>
+</body>
+</html>

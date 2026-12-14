@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thiết lập lần đầu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111418}a:hover{color:#3B5BDB}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; box-sizing: border-box; background: #E7EBEF; font-family: 'Be Vietnam Pro', sans-serif; color: #111418; padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 6px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #111418"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #111418"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #C3CBD4"></span></div>
+  <div>
+    <span style="font-size: 13px; color: #5E6875">Bước 2/3</span>
+    <h1 style="margin: 4px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -0.5px">Về bạn và mục tiêu</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #5E6875">Dùng để tính điểm xuất phát. Sau 2–3 tuần, app tự chỉnh theo dữ liệu thật.</p>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button style="height: 44px; border-radius: 14px; border: none; background: #111418; color: #FFFFFF; font: inherit; font-weight: 600">Nam</button>
+      <button style="height: 44px; border-radius: 14px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit">Nữ</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Năm sinh<input value="2004" style="height: 44px; border-radius: 14px; border: 1px solid #D6DCE2; padding: 0 12px; font: inherit; font-size: 16px; color: #111418"></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Chiều cao (cm)<input value="164" style="height: 44px; border-radius: 14px; border: 1px solid #D6DCE2; padding: 0 12px; font: inherit; font-size: 16px; color: #111418"></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Cân hiện tại (kg)<input value="68" style="height: 44px; border-radius: 14px; border: 1px solid #D6DCE2; padding: 0 12px; font: inherit; font-size: 16px; color: #111418"></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Cân mục tiêu (kg)<input value="60" style="height: 44px; border-radius: 14px; border: 1px solid #D6DCE2; padding: 0 12px; font: inherit; font-size: 16px; color: #111418"></label>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 14px; font-weight: 600">Mức vận động</span>
+    <div style="background: rgba(255,255,255,0.6); border-radius: 18px; padding: 12px 16px; font-size: 14px; color: #5E6875">Ít vận động · ngồi cả ngày</div>
+    <div style="background: #FFFFFF; border: 2px solid #111418; border-radius: 18px; padding: 12px 16px; font-size: 14px; display: flex; justify-content: space-between"><span><b>Tập 3–5 buổi/tuần</b><br><span style="color: #5E6875">công việc ngồi nhiều</span></span><span style="font-weight: 600">✓</span></div>
+    <div style="background: rgba(255,255,255,0.6); border-radius: 18px; padding: 12px 16px; font-size: 14px; color: #5E6875">Tập nặng / đi lại nhiều</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 14px; font-weight: 600">Tốc độ giảm</span>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+      <div style="background: rgba(255,255,255,0.6); border-radius: 18px; padding: 12px 6px"><div style="font-size: 14px; font-weight: 600">Chậm</div><div style="font-size: 12px; color: #5E6875">0,27 kg/tuần</div></div>
+      <div style="background: #111418; color: #FFFFFF; border-radius: 18px; padding: 12px 6px"><div style="font-size: 14px; font-weight: 600">Vừa</div><div style="font-size: 12px; opacity: 0.75">0,45 kg/tuần</div></div>
+      <div style="background: rgba(255,255,255,0.6); border-radius: 18px; padding: 12px 6px"><div style="font-size: 14px; font-weight: 600">Nhanh</div><div style="font-size: 12px; color: #5E6875">0,68 kg/tuần</div></div>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 28px; padding: 20px; box-shadow: 0 10px 30px rgba(40,55,75,0.10); display: flex; flex-direction: column; gap: 12px">
+    <span style="font-size: 12px; color: #5E6875">Mục tiêu mỗi ngày của bạn</span>
+    <div style="font-size: 36px; font-weight: 700; letter-spacing: -1px">1.800 <span style="font-size: 16px; font-weight: 500; color: #5E6875">kcal</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+      <div style="background: #DCE4FB; border-radius: 14px; padding: 10px 4px"><div style="font-size: 18px; font-weight: 700; color: #22378F">130 g</div><div style="font-size: 11px; color: #22378F">Protein</div></div>
+      <div style="background: #EEF1F4; border-radius: 14px; padding: 10px 4px"><div style="font-size: 18px; font-weight: 700">195 g</div><div style="font-size: 11px; color: #5E6875">Carb</div></div>
+      <div style="background: #EEF1F4; border-radius: 14px; padding: 10px 4px"><div style="font-size: 18px; font-weight: 700">55 g</div><div style="font-size: 11px; color: #5E6875">Fat</div></div>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #2E3A48">TDEE ước tính ~2.300 kcal · dự kiến chạm <b>60 kg</b> khoảng <b>đầu tháng 5/2027</b></p>
+  </div>
+
+  <a href="Main.dc.html" style="margin-top: auto; height: 56px; border-radius: 28px; background: #111418; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Tiếp tục</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

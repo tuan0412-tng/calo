@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhập cân & số đo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111418}a:hover{color:#3B5BDB}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #2A3038; font-family: 'Be Vietnam Pro', sans-serif; color: #111418; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
+  <div style="padding: 28px 20px; color: rgba(255,255,255,0.35); flex-grow: 1"><div style="font-size: 30px; font-weight: 600">Hôm nay</div><div style="font-size: 18px">Thứ Năm, 24/12</div></div>
+  <div style="background: #F3F5F7; border-radius: 32px 32px 0 0; padding: 12px 22px 28px; display: flex; flex-direction: column; gap: 16px">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #C3CBD4; align-self: center"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 22px; font-weight: 600">Cân sáng nay</h1><span style="font-size: 12px; color: #5E6875">sau vệ sinh, trước ăn</span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-radius: 24px; padding: 18px">
+      <button aria-label="Giảm 0,1 kg" style="width: 52px; height: 52px; border-radius: 26px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit; font-size: 22px">−</button>
+      <div style="text-align: center"><div style="font-size: 44px; font-weight: 700; letter-spacing: -1px">67,4</div><div style="font-size: 13px; color: #5E6875">kg</div></div>
+      <button aria-label="Tăng 0,1 kg" style="width: 52px; height: 52px; border-radius: 26px; border: none; background: #111418; color: #FFFFFF; font: inherit; font-size: 22px">+</button>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #2E3A48; background: #EEF1F4; padding: 12px 14px; border-radius: 16px">Hôm qua 68,1 → hôm nay 67,4. Đừng vội mừng: chênh 0,7 kg trong 1 đêm chủ yếu là nước. App chỉ tính theo đường xu hướng (<b>67,8 kg</b>).</p>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; color: #5E6875">Số đo tuần này (không bắt buộc)</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Vòng bụng (cm)<input value="89" style="height: 46px; border-radius: 14px; border: 1px solid #D6DCE2; padding: 0 12px; font: inherit; font-size: 16px; color: #111418"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5E6875">Vòng cổ (cm)<input placeholder="vd 37" style="height: 46px; border-radius: 14px; border: 1px solid #D6DCE2; padding: 0 12px; font: inherit; font-size: 16px; color: #111418"></label>
+      </div>
+    </div>
+    <a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: #111418; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Lưu</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

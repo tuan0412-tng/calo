@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thêm món</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111418}a:hover{color:#3B5BDB}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #1A1F26; font-family: 'Be Vietnam Pro', sans-serif; color: #111418; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 24px 20px 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <a href="Main.dc.html" aria-label="Đóng" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <span style="font-size: 13px; background: rgba(255,255,255,0.12); padding: 8px 14px; border-radius: 16px">Thêm vào bữa <b>Tối</b></span>
+    </div>
+    <label for="q" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.10); border-radius: 18px; padding: 0 16px; height: 50px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9D1DA" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" value="pho bo" aria-label="Tìm món" style="flex-grow: 1; border: none; background: transparent; color: #FFFFFF; font: inherit; font-size: 16px; outline: none">
+    </label>
+    <div style="display: flex; gap: 8px; font-size: 13px">
+      <span style="padding: 8px 14px; border-radius: 16px; background: #FFFFFF; color: #111418; font-weight: 600">Gần đây</span>
+      <span style="padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,0.10)">Yêu thích</span>
+      <span style="padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,0.10)">Bữa quen</span>
+      <span style="padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,0.10)">Gõ nhanh</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+      <div style="display: flex; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid rgba(255,255,255,0.10)"><span>Phở bò tái · tô vừa</span><span style="color: #C9D1DA">~420</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid rgba(255,255,255,0.10)"><span>Phở bò chín · tô lớn</span><span style="color: #C9D1DA">~520</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 10px 2px"><span>Phở gà · tô vừa</span><span style="color: #C9D1DA">~380</span></div>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; background: #F3F5F7; border-radius: 32px 32px 0 0; padding: 12px 22px 22px; display: flex; flex-direction: column; gap: 12px">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #C9D1DA; align-self: center"></div>
+    <div style="text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center">
+      <span style="font-size: 12px; background: #111418; color: #FFFFFF; padding: 6px 12px; border-radius: 14px">Độ tin cậy: đã cân 1 lần</span>
+      <h1 style="margin: 6px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.4px">Phở bò tái</h1>
+      <span style="font-size: 14px; color: #5E6875">Quán quen · tô vừa ≈ 520 g</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; color: #5E6875">Khẩu phần</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <button style="height: 46px; border-radius: 16px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit; font-size: 15px">½</button>
+        <button style="height: 46px; border-radius: 16px; border: none; background: #111418; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600">1</button>
+        <button style="height: 46px; border-radius: 16px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit; font-size: 15px">1,5</button>
+        <button style="height: 46px; border-radius: 16px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit; font-size: 15px">2</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; color: #5E6875">Thêm / calo ẩn</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+        <button style="padding: 10px 14px; border-radius: 16px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit">+ Nước béo · 60</button>
+        <button style="padding: 10px 14px; border-radius: 16px; border: 1px solid #D6DCE2; background: #FFFFFF; font: inherit">+ Thêm bánh · 110</button>
+        <button style="padding: 10px 14px; border-radius: 16px; border: none; background: #DCE4FB; color: #22378F; font: inherit; font-weight: 600">+ 2 trứng luộc · 150</button>
+      </div>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 22px; padding: 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; gap: 4px">
+      <div><div style="font-size: 20px; font-weight: 700">570</div><div style="font-size: 11px; color: #5E6875">kcal</div></div>
+      <div><div style="font-size: 20px; font-weight: 700; color: #3B5BDB">38</div><div style="font-size: 11px; color: #5E6875">Protein g</div></div>
+      <div><div style="font-size: 20px; font-weight: 700">56</div><div style="font-size: 11px; color: #5E6875">Carb g</div></div>
+      <div><div style="font-size: 20px; font-weight: 700">20</div><div style="font-size: 11px; color: #5E6875">Fat g</div></div>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #2E3A48; text-align: center">Sau bữa này: còn <b>450 kcal</b> · protein <b>76 / 130 g</b></p>
+    <a href="Main.dc.html" style="margin-top: auto; height: 56px; border-radius: 28px; background: #111418; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600">Lưu vào bữa Tối <span style="font-size: 13px; opacity: 0.7">570 kcal</span></a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
