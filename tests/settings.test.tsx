@@ -61,6 +61,19 @@ test('first run: the spec numbers give 1.800 kcal · 130 · 195 · 55, then weig
   expect((await store.listFoods()).length).toBe(26);
 });
 
+test('first run opened on another page still ends on Hôm nay', async () => {
+  const store = new MemoryStore({ now: FIXED_NOW, session: { email: 'ban@calo.app' } });
+  const { user } = renderApp('/progress', { store });
+  await user.click(await screen.findByRole('button', { name: 'Bắt đầu thiết lập' }));
+  await user.type(screen.getByLabelText('Năm sinh'), '2004');
+  await user.type(screen.getByLabelText('Chiều cao (cm)'), '164');
+  await user.type(screen.getByLabelText('Cân hiện tại (kg)'), '68');
+  await user.type(screen.getByLabelText('Cân mục tiêu (kg)'), '60');
+  await user.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+  await user.click(screen.getByRole('button', { name: 'Bắt đầu dùng' }));
+  expect(await screen.findByRole('heading', { name: 'Chưa ghi bữa nào' })).toBeInTheDocument();
+});
+
 test('first run: Tiếp tục waits for valid numbers', async () => {
   const store = new MemoryStore({ now: FIXED_NOW, session: { email: 'ban@calo.app' } });
   const { user } = renderApp('/', { store });

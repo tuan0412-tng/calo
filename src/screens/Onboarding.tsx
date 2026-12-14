@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
 import { useApp } from '../data/AppData';
 import { SEED_FOODS } from '../data/seedFoods';
 import type { Profile } from '../data/types';
@@ -207,6 +208,7 @@ function AboutYou({ form, onChange, onBack, onNext }: {
 
 function FirstWeigh({ form, onBack }: { form: ProfileForm; onBack: () => void }) {
   const { today, now, actions } = useApp();
+  const navigate = useNavigate();
   const [kg, setKg] = useState(form.weightKg);
   const [waist, setWaist] = useState('');
   const [neck, setNeck] = useState('');
@@ -246,7 +248,9 @@ function FirstWeigh({ form, onBack }: { form: ProfileForm; onBack: () => void })
       if (seed) await actions.seedFoods();
       await actions.saveWeight({ date: today, kg: round1(weight) });
       if (w !== null || n !== null) await actions.saveMeasurement({ date: today, waistCm: w, neckCm: n });
-      // Lưu hồ sơ sau cùng: có hồ sơ là app chuyển sang màn Hôm nay
+      // Lưu hồ sơ sau cùng: có hồ sơ là app rời màn thiết lập. Đổi đường dẫn về Hôm nay trước,
+      // vì màn thiết lập có thể đã mở trên /progress hay /settings (vd sau khi nhập bản sao lưu rỗng).
+      navigate('/', { replace: true });
       await actions.saveProfile(profile);
     } catch {
       setFailed(true);

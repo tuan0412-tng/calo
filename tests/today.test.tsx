@@ -36,7 +36,7 @@ test('first day with nothing logged shows the starter card', async () => {
   });
   renderApp('/', { store });
   expect(await screen.findByRole('heading', { name: 'Chưa ghi bữa nào' })).toBeInTheDocument();
-  expect(screen.getByText(/Thứ Năm, 24\/12 · ngày 1/)).toBeInTheDocument();
+  expect(screen.getByText((_, el) => el?.tagName === 'P' && !!el.textContent?.startsWith('Thứ Năm, 24/12 · ngày 1'))).toBeInTheDocument();
   expect(screen.getByText('1.800')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ghi bữa đầu tiên' })).toBeInTheDocument();
   expect(screen.getByText('3 việc cho tuần đầu')).toBeInTheDocument();

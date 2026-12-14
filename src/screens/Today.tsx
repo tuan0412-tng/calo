@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useApp } from '../data/AppData';
 import type { Day, DayMode, Entry, Macros, Meal } from '../data/types';
@@ -145,12 +145,11 @@ export function Today() {
   };
 
   const title = isToday ? 'Hôm nay' : date === yesterday ? 'Hôm qua' : fmtDayLabel(date);
-  const subtitle = [
+  // Mỗi phần không bị ngắt giữa chừng: dòng phụ chỉ xuống dòng ở dấu ·
+  const subParts = [
     isToday || date === yesterday ? fmtDayLabel(date) : null,
     dayNo >= 1 && dayNo <= 7 ? `ngày ${dayNo}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter((x): x is string => x !== null);
   const syncText =
     storeKind === 'memory'
       ? 'bản demo, tải lại trang là mất dữ liệu'
@@ -186,10 +185,15 @@ export function Today() {
       <header className="t-title">
         <h1 className="h1">{title}</h1>
         <p className="t-date">
-          {subtitle}
+          {subParts.map((part, i) => (
+            <Fragment key={part}>
+              {i > 0 && ' · '}
+              <span className="nowrap">{part}</span>
+            </Fragment>
+          ))}
           {!isToday && (
             <>
-              {subtitle ? ' · ' : ''}
+              {subParts.length ? ' · ' : ''}
               <Link to="/" className="link-btn">
                 Về hôm nay
               </Link>
