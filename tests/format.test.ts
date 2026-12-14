@@ -1,5 +1,5 @@
 import {
-  addDays, daysBetween, fmtDayLabel, fmtDec, fmtInt, fmtMonthPart, fmtShortDate, localDateKey, parseViNumber, weekdayOf,
+  addDays, daysBetween, fmtDayLabel, fmtDec, fmtInt, fmtMonthPart, fmtShortDate, localDateKey, parseViNumber, weekdayOf, fmtTime, defaultMeal,
 } from '../src/lib/format';
 
 describe('parseViNumber', () => {
@@ -49,4 +49,17 @@ test('vietnamese date labels', () => {
   expect(fmtMonthPart('2027-04-17')).toBe('giữa tháng 4/2027');
   expect(fmtMonthPart('2027-05-03')).toBe('đầu tháng 5/2027');
   expect(fmtMonthPart('2027-04-28')).toBe('cuối tháng 4/2027');
+});
+
+test('fmtTime shows the time in Vietnam', () => {
+  expect(fmtTime('2026-12-24T05:40:00.000Z')).toBe('12:40');
+  expect(fmtTime('2026-12-24T17:05:00.000Z')).toBe('00:05');
+});
+
+test('defaultMeal follows the clock in Vietnam', () => {
+  expect(defaultMeal(new Date('2026-12-24T01:00:00Z'))).toBe('extra'); // 08:00
+  expect(defaultMeal(new Date('2026-12-24T03:00:00Z'))).toBe('lunch'); // 10:00
+  expect(defaultMeal(new Date('2026-12-24T07:59:00Z'))).toBe('lunch'); // 14:59
+  expect(defaultMeal(new Date('2026-12-24T09:00:00Z'))).toBe('dinner'); // 16:00
+  expect(defaultMeal(new Date('2026-12-24T16:30:00Z'))).toBe('extra'); // 23:30
 });

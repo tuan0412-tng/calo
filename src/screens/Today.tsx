@@ -1,8 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { ENTRY_WINDOW_DAYS, useApp } from '../data/AppData';
+import { useApp } from '../data/AppData';
 import type { Day, DayMode, Entry, Macros, Meal } from '../data/types';
-import { carbFor, forecastDate, trendAt, trendSeries, weeklyRate } from '../lib/calc';
+import { forecastDate, targetsFor, trendAt, trendSeries, weeklyRate } from '../lib/calc';
 import { addDays, daysBetween, fmtDayLabel, fmtDec, fmtInt, fmtMonthPart, fmtShortDate } from '../lib/format';
 import { entryMacros, sumMacros } from '../lib/portion';
 import { foldVi } from '../lib/search';
@@ -12,7 +12,9 @@ import { Bar, Ring } from '../ui/Meters';
 import { useToast } from '../ui/Toast';
 import { TrendChart } from '../ui/TrendChart';
 import { useSheet } from '../ui/useSheet';
+import { useViewDate } from '../ui/useViewDate';
 import { mondayOf, WeekStrip } from '../ui/WeekStrip';
+import { EditEntrySheet } from './EditEntrySheet';
 import { WeightSheet } from './WeightSheet';
 
 const MEALS: { meal: Meal; label: string; word: string; empty: string }[] = [
@@ -29,7 +31,6 @@ const MODES: { mode: DayMode; label: string }[] = [
 const ASKED_KEY = 'calo.yesterdayAnswered';
 const SAVE_FAILED = 'Chưa lưu được — kiểm tra mạng rồi thử lại';
 
-const isDateKey = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const signed = (n: number) => (n < 0 ? `−${fmtDec(-n)}` : n > 0 ? `+${fmtDec(n)}` : fmtDec(0));
 const qtyText = (e: Entry) => (e.qty === 1 ? e.unitLabel : `${fmtDec(e.qty, Number.isInteger(e.qty) ? 0 : 1)} × ${e.unitLabel}`);
 const entryDetail = (e: Entry) =>
@@ -52,11 +53,7 @@ export function Today() {
   const toast = useToast();
   const [quick, setQuick] = useState('');
   const [asked, setAsked] = useState(readAsked);
-
-  const minDate = addDays(today, -ENTRY_WINDOW_DAYS);
-  const wanted = params.get('date');
-  const date = isDateKey(wanted) && wanted <= today && wanted >= minDate ? wanted : today;
-  const isToday = date === today;
+  const { date, minDate, isToday } = useViewDate();
   const yesterday = addDays(today, -1);
 
   const rows = useMemo(() => trendSeries(weights), [weights]);
@@ -69,8 +66,9 @@ export function Today() {
   const t = profile.targets;
   const day: Day = days.find((d) => d.date === date) ?? { date, trained: false, complete: false, mode: 'normal' };
   const eaten = sumMacros(dayEntries.map((e) => e.macros));
-  const kcalTarget = day.mode === 'break' ? profile.tdee : t.kcal;
-  const carbTarget = day.mode === 'break' ? carbFor(profile.tdee, t.protein, t.fat) : t.carb;
+  const goal = targetsFor(profile, day.mode);
+  const kcalTarget = goal.kcal;
+  const carbTarget = goal.carb;
   const left = kcalTarget - eaten.kcal;
   const proteinGap = Math.max(0, t.protein - eaten.protein);
   const byMeal = (m: Meal) => dayEntries.filter((e) => e.meal === m);
@@ -79,6 +77,7 @@ export function Today() {
   const rate = weeklyRate(rows, date);
   const dayNo = daysBetween(profile.startDate, date) + 1;
   const starter = dayEntries.length === 0 && isToday && dayNo <= 7;
+  const editing = sheet.sheet === 'entry' ? entries.find((e) => e.id === sheet.id) : undefined;
 
   const remaining: Macros = { kcal: left, protein: proteinGap, carb: carbTarget - eaten.carb, fat: t.fat - eaten.fat };
   const ideas =
@@ -499,6 +498,7 @@ export function Today() {
       </div>
 
       {sheet.sheet === 'weight' && <WeightSheet date={date} onClose={sheet.close} />}
+      {editing && <EditEntrySheet key={editing.id} entry={editing} onClose={sheet.close} />}
     </div>
   );
 }

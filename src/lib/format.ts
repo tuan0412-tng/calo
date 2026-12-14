@@ -1,4 +1,5 @@
 /** Định dạng số & ngày kiểu Việt Nam. Ngày trong app là chuỗi khoá 'YYYY-MM-DD'. */
+import type { Meal } from '../data/types';
 
 const intFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const decFmts = new Map<number, Intl.NumberFormat>();
@@ -76,4 +77,20 @@ export function fmtMonthPart(key: string): string {
   const day = Number(key.slice(8, 10));
   const part = day <= 10 ? 'đầu' : day <= 20 ? 'giữa' : 'cuối';
   return `${part} tháng ${Number(key.slice(5, 7))}/${key.slice(0, 4)}`;
+}
+
+const timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/** "12:40" theo giờ Việt Nam */
+export function fmtTime(iso: string): string {
+  return timeFmt.format(new Date(iso));
+}
+
+/** Bữa mặc định theo giờ Việt Nam: trước 10h là bữa phụ (sáng), 10–15h trưa, 15–23h tối, khuya là bữa phụ. */
+export function defaultMeal(d: Date): Meal {
+  const h = Number(timeFmt.format(d).slice(0, 2));
+  if (h < 10) return 'extra';
+  if (h < 15) return 'lunch';
+  if (h < 23) return 'dinner';
+  return 'extra';
 }

@@ -1,5 +1,5 @@
 /** Các công thức ở mục 6 của spec. Hàm thuần, không đụng tới dữ liệu lưu trữ. */
-import type { Activity, Day, Entry, Macros, Rate, Sex, Weight } from '../data/types';
+import type { Activity, Day, DayMode, Entry, Macros, Rate, Sex, Weight } from '../data/types';
 import { addDays, daysBetween, localDateKey } from './format';
 
 export const DEFICIT: Record<Rate, number> = { slow: 300, medium: 500, fast: 750 };
@@ -166,4 +166,10 @@ export function forecastDate(trendNow: number, goalKg: number, rateKgPerWeek: nu
 /** % mỡ ước tính theo công thức US Navy cho nam (đơn vị cm). */
 export function navyBodyFat(waistCm: number, neckCm: number, heightCm: number): number {
   return 495 / (1.0324 - 0.19077 * Math.log10(waistCm - neckCm) + 0.15456 * Math.log10(heightCm)) - 450;
+}
+
+/** Mục tiêu của một ngày: ngày Tết / nghỉ diet ăn mức duy trì (TDEE), phần calo thêm dồn vào carb. */
+export function targetsFor(p: { targets: Macros; tdee: number }, mode: DayMode): Macros {
+  if (mode !== 'break') return p.targets;
+  return { ...p.targets, kcal: p.tdee, carb: carbFor(p.tdee, p.targets.protein, p.targets.fat) };
 }

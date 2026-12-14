@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import type { Macros } from '../data/types';
+import { fmtInt } from '../lib/format';
 
 const R = 56;
 const C = 2 * Math.PI * R;
@@ -38,6 +40,30 @@ export function Bar({ value, max, kind = '' }: { value: number; max: number; kin
   return (
     <div className={`bar ${kind}`.trim()} aria-hidden="true">
       <span style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/** kcal · Protein · Carb · Fat của một món / một lần ghi */
+export function MacroRow({ m }: { m: Macros }) {
+  return (
+    <div className="macro-row">
+      <div>
+        <b className="num">{fmtInt(m.kcal)}</b>
+        <span>kcal</span>
+      </div>
+      <div>
+        <b className="num protein">{fmtInt(m.protein)}</b>
+        <span>Protein g</span>
+      </div>
+      <div>
+        <b className="num">{fmtInt(m.carb)}</b>
+        <span>Carb g</span>
+      </div>
+      <div>
+        <b className="num">{fmtInt(m.fat)}</b>
+        <span>Fat g</span>
+      </div>
     </div>
   );
 }

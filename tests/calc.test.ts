@@ -1,5 +1,5 @@
 import {
-  adaptiveTdee, carbFor, computeTargets, DEFICIT, forecastDate, MIN_KCAL, navyBodyFat, trendAt, trendSeries, weeklyRate,
+  adaptiveTdee, carbFor, computeTargets, DEFICIT, forecastDate, MIN_KCAL, navyBodyFat, trendAt, trendSeries, weeklyRate, targetsFor,
   type TrendRow,
 } from '../src/lib/calc';
 import { addDays } from '../src/lib/format';
@@ -138,4 +138,11 @@ test('forecastDate', () => {
 
 test('navyBodyFat (male, cm)', () => {
   expect(navyBodyFat(89, 37, 164)).toBeCloseTo(22.6, 1);
+});
+
+test('targetsFor: break days eat at maintenance and carbs take up the difference', () => {
+  const p = { targets: { kcal: 1800, protein: 130, carb: 195, fat: 55 }, tdee: 2300 };
+  expect(targetsFor(p, 'normal')).toEqual(p.targets);
+  expect(targetsFor(p, 'drinking')).toEqual(p.targets);
+  expect(targetsFor(p, 'break')).toEqual({ kcal: 2300, protein: 130, carb: 320, fat: 55 });
 });
