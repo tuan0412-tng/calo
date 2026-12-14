@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, NavLink, useMatch, useOutlet } from 'react-router';
 import { useApp } from '../data/AppData';
+import { ingredientForLibrary, ingredientsNotIn } from '../data/ingredients';
 import type { Food } from '../data/types';
 import { fmtAgo, fmtInt, localDateKey } from '../lib/format';
 import { defaultUnit, unitText } from '../lib/portion';
@@ -23,7 +24,7 @@ const byRecent = (a: Food, b: Food) =>
   (b.lastEatenAt ?? '').localeCompare(a.lastEatenAt ?? '') || collator.compare(a.name, b.name);
 
 export function Library() {
-  const { foods, today } = useApp();
+  const { foods, today, actions } = useApp();
   const editing = useMatch('/library/:id') !== null;
   const outlet = useOutlet();
   const [q, setQ] = useState('');
@@ -34,6 +35,21 @@ export function Library() {
     const kept = foods.filter(keep);
     return q.trim() ? searchFoods(kept, q, kept.length) : [...kept].sort(byRecent);
   }, [foods, filter, q]);
+
+  const raw = useMemo(() => (q.trim() ? searchFoods(ingredientsNotIn(foods), q, 8) : []), [foods, q]);
+  const [adding, setAdding] = useState<string | null>(null);
+  const [addFailed, setAddFailed] = useState(false);
+  const addRaw = async (f: Food) => {
+    setAdding(f.id);
+    setAddFailed(false);
+    try {
+      await actions.saveFood(ingredientForLibrary(f));
+    } catch {
+      setAddFailed(true);
+    } finally {
+      setAdding(null);
+    }
+  };
 
   const combos = foods.filter((f) => f.isCombo).length;
   const weighed = foods.filter((f) => f.trust === 'weighed').length;
@@ -126,13 +142,53 @@ export function Library() {
           </div>
         ) : (
           <p className="card soft lib-none">
-            Không có món nào khớp.{' '}
+            {raw.length > 0 ? 'Kho chưa có món này — có sẵn nguyên liệu sống bên dưới.' : 'Không có món nào khớp.'}{' '}
             {q.trim() && (
               <Link to={createFromSearch} state={{ inApp: true }} className="link-btn">
                 Tạo món “{q.trim()}”
               </Link>
             )}
           </p>
+        )}
+
+        {raw.length > 0 && (
+          <section className="card flat stack-sm lib-raw" aria-labelledby="lib-raw-title">
+            <div>
+              <h2 id="lib-raw-title" className="h3">
+                Nguyên liệu sống có sẵn
+              </h2>
+              <p className="small muted">Số trên 100 g, theo bảng USDA. Ghi trực tiếp ở Thêm món, hoặc thêm vào kho để sửa số.</p>
+            </div>
+            {addFailed && (
+              <p className="form-error" role="alert">
+                Chưa thêm được — kiểm tra mạng rồi thử lại
+              </p>
+            )}
+            <ul className="lib-raw-list">
+              {raw.map((f) => {
+                const u = defaultUnit(f)!;
+                return (
+                  <li key={f.id} className="row gap">
+                    <span className="grow">
+                      <span className="strong lib-raw-name">{f.name}</span>
+                      <span className="sub">
+                        {fmtInt(u.macros.kcal)} kcal · P {fmtInt(u.macros.protein)} g / 100 g
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-light btn-small"
+                      aria-label={`Thêm ${f.name} vào kho`}
+                      disabled={adding !== null}
+                      onClick={() => void addRaw(f)}
+                    >
+                      + Thêm
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
       </div>
 

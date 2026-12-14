@@ -60,6 +60,18 @@ export interface AppValue extends AppData {
 const EMPTY: AppData = { profile: null, foods: [], entries: [], weights: [], measurements: [], days: [], checkins: [] };
 const Ctx = createContext<AppValue | null>(null);
 
+/**
+ * Phiên đăng nhập nằm trong bộ nhớ của trình duyệt. Xin trình duyệt đừng tự dọn bộ nhớ này
+ * (Safari xoá dữ liệu web không dùng trong 7 ngày nếu chưa được cho phép).
+ */
+function keepStorage() {
+  try {
+    void navigator.storage?.persist?.().catch(() => undefined);
+  } catch {
+    // trình duyệt cũ không có: phiên vẫn được lưu như bình thường
+  }
+}
+
 const errorOf = (e: unknown) =>
   e instanceof StoreError ? e : new StoreError(e instanceof Error ? e.message : 'Có lỗi không rõ, hãy thử lại.');
 const entryOrder = (a: Entry, b: Entry) => (a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date));
@@ -167,6 +179,7 @@ export function AppDataProvider({ store, now, children }: { store: Store; now: (
       sessionEmail.current = mail;
       setEmail(mail);
       if (s) {
+        keepStorage();
         setPhase('loading');
         void load();
       } else {

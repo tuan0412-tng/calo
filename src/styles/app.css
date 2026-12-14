@@ -484,6 +484,10 @@ fieldset.plain legend { padding: 0; margin-bottom: 8px; }
 .lib-table .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
 .lib-none { font-size: 14px; }
 .lib-hint { display: flex; flex-direction: column; gap: 8px; }
+.lib-raw { margin-top: 12px; }
+.lib-raw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lib-raw-list li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.lib-raw-list .lib-raw-name, .lib-raw-list .sub { display: block; }
 
 @media (max-width: 899.98px) {
   .lib.editing .lib-main, .lib:not(.editing) .lib-side { display: none; }
@@ -513,14 +517,15 @@ fieldset.plain legend { padding: 0; margin-bottom: 8px; }
   .lib {
     display: grid; gap: 16px 20px; align-items: start;
     grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr);
-    grid-template-areas: "head head" "tools side" "list side";
-    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "head head" "tools side" "list side" "raw side";
+    grid-template-rows: auto auto auto 1fr;
   }
   .lib-main { display: contents; }
   .lib-head { grid-area: head; align-items: center; }
   .lib-tools { grid-area: tools; flex-direction: row; align-items: center; }
   .lib-tools .search { flex: 1; min-width: 200px; }
   .lib-wrap, .lib-none { grid-area: list; }
+  .lib-raw { grid-area: raw; }
   .lib-table tbody tr:hover { background: #F6F8FA; }
   .lib-table tbody tr:has(.lib-link.active) { background: #EEF2FB; }
   .lib-table .lib-trust, .lib-table .lib-last { white-space: nowrap; }

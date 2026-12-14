@@ -129,3 +129,37 @@ test('editing an entry changes the portion and moves it to another meal', async 
   });
   expect(within(screen.getByRole('region', { name: 'Tối' })).getByText('Cơm tấm sườn trứng')).toBeInTheDocument();
 });
+
+test('raw cuts are searchable: 150 g ba chỉ is logged and the cut joins the library', async () => {
+  const { user, store } = renderApp('/add');
+  await user.type(await screen.findByRole('searchbox', { name: 'Tìm món' }), 'ba chi');
+  await user.click(screen.getByRole('option', { name: /Thịt heo ba chỉ \(sống\)/ }));
+  expect(screen.queryByText('100 g ≈ 100 g')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Khác' }));
+  const grams = screen.getByLabelText('Gram');
+  await user.clear(grams);
+  await user.type(grams, '150');
+  const save = screen.getByRole('button', { name: /Lưu vào bữa/ });
+  expect(save).toHaveTextContent('777 kcal');
+  await user.click(save);
+  await backOnToday();
+  const inLibrary = (await store.listFoods()).filter((f) => f.name === 'Thịt heo ba chỉ (sống)');
+  expect(inLibrary).toHaveLength(1);
+  expect(inLibrary[0].id).not.toMatch(/^ing:/);
+  expect((await onDay(store)).find((e) => e.name === 'Thịt heo ba chỉ (sống)')).toMatchObject({
+    foodId: inLibrary[0].id, qty: 1.5, unitLabel: '100 g', macros: { kcal: 777 },
+  });
+});
+
+test('a failed save of a raw cut is retried without copying it into the library twice', async () => {
+  const store = MemoryStore.demo(FIXED_NOW);
+  const add = vi.spyOn(store, 'addEntry').mockRejectedValueOnce(new StoreError('mất mạng', 'offline'));
+  const { user } = renderApp('/add', { store });
+  await user.type(await screen.findByRole('searchbox', { name: 'Tìm món' }), 'uc ga bo da');
+  await user.click(screen.getByRole('button', { name: /Lưu vào bữa/ }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Chưa lưu được');
+  await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+  await backOnToday();
+  expect(add).toHaveBeenCalledTimes(2);
+  expect((await store.listFoods()).filter((f) => f.name === 'Ức gà bỏ da (sống)')).toHaveLength(1);
+});

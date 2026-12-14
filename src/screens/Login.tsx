@@ -49,7 +49,10 @@ export function Login() {
         <button type="submit" className="btn btn-dark btn-block" disabled={busy}>
           {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
-        <p className="muted small">Tài khoản được tạo trong Supabase → Authentication → Users (xem README).</p>
+        <p className="muted small">
+          Đăng nhập một lần, máy này sẽ nhớ — không cần đăng nhập lại mỗi lần mở. Tài khoản được tạo trong Supabase →
+          Authentication → Users (xem README).
+        </p>
       </form>
     </div>
   );

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import App from '../src/App';
 import { MemoryStore } from '../src/data/memoryStore';
 import { StoreError } from '../src/data/store';
@@ -29,6 +30,24 @@ test('signing in with an existing profile opens Today', async () => {
   await user.type(screen.getByLabelText('Mật khẩu'), 'dung');
   await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
   expect(await screen.findByRole('heading', { name: 'Hôm nay', level: 1 })).toBeInTheDocument();
+});
+
+test('once signed in, the browser is asked to keep this login instead of clearing it', async () => {
+  const persist = vi.fn().mockResolvedValue(true);
+  Object.defineProperty(navigator, 'storage', { configurable: true, value: { persist } });
+  try {
+    const demo = await MemoryStore.demo(FIXED_NOW).exportAll();
+    const { user } = renderApp('/', { store: new MemoryStore({ password: 'dung', data: demo, now: FIXED_NOW }) });
+    expect(await screen.findByText(/Đăng nhập một lần, máy này sẽ nhớ/)).toBeInTheDocument();
+    expect(persist).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Email'), 'ban@calo.app');
+    await user.type(screen.getByLabelText('Mật khẩu'), 'dung');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    await screen.findByRole('heading', { name: 'Hôm nay', level: 1 });
+    expect(persist).toHaveBeenCalled();
+  } finally {
+    Reflect.deleteProperty(navigator, 'storage');
+  }
 });
 
 test('signed in without a profile: first-time setup', async () => {

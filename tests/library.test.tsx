@@ -215,3 +215,25 @@ test('a failed save keeps everything typed, and retry works', async () => {
   expect(await screen.findByRole('link', { name: 'Bánh xèo' })).toBeInTheDocument();
   expect(save).toHaveBeenCalledTimes(2);
 });
+
+test('raw cuts show under a library search and can be added to it', async () => {
+  const { user, store } = renderApp('/library');
+  await user.type(await screen.findByRole('searchbox', { name: 'Tìm trong kho' }), 'bap bo');
+  const raw = screen.getByRole('region', { name: 'Nguyên liệu sống có sẵn' });
+  await user.click(within(raw).getByRole('button', { name: 'Thêm Bắp bò (sống) vào kho' }));
+  await waitFor(() => expect(rowNames()).toContain('Bắp bò (sống)'));
+  expect(screen.queryByRole('region', { name: 'Nguyên liệu sống có sẵn' })).not.toBeInTheDocument();
+  expect((await store.listFoods()).filter((f) => f.name === 'Bắp bò (sống)')).toHaveLength(1);
+});
+
+test('a dish can be composed from raw cuts that are not in the library yet', async () => {
+  const { user } = renderApp('/library/new');
+  const ed = await editor('Tạo món');
+  await user.click(within(ed).getByRole('button', { name: 'Ghép thành phần' }));
+  await user.click(within(ed).getByRole('button', { name: '+ Thêm thành phần' }));
+  const sheet = await screen.findByRole('dialog', { name: 'Thêm thành phần' });
+  await user.type(within(sheet).getByRole('searchbox', { name: 'Tìm thành phần' }), 'bap bo');
+  await user.click(within(sheet).getByRole('button', { name: /^Bắp bò \(sống\) · / }));
+  await user.click(within(sheet).getByRole('button', { name: 'Thêm vào món' }));
+  expect(within(sheet).getByText('Đã thêm Bắp bò (sống) · 128 kcal')).toBeInTheDocument();
+});

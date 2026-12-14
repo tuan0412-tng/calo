@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useApp } from '../data/AppData';
+import { ingredientsNotIn, isIngredientId } from '../data/ingredients';
 import { newId } from '../data/store';
 import type { AddOn, Component, Food, Macros, Trust, Unit } from '../data/types';
 import { fmtInt, parseViNumber } from '../lib/format';
@@ -569,9 +570,9 @@ function PartPicker({ foods, onAdd, onClose }: { foods: Food[]; onAdd: (c: Compo
 
   const usable = foods.filter((f) => defaultUnit(f));
   const results = q.trim()
-    ? searchFoods(usable, q, 6)
+    ? searchFoods([...usable, ...ingredientsNotIn(usable)], q, 6)
     : (usable.some((f) => f.lastEatenAt) ? [...usable].filter((f) => f.lastEatenAt).sort(byRecent) : usable).slice(0, 6);
-  const picked = pickedId ? usable.find((f) => f.id === pickedId) : undefined;
+  const picked = pickedId ? [...usable, ...ingredientsNotIn(usable)].find((f) => f.id === pickedId) : undefined;
 
   const added = (c: Component) => {
     onAdd(c);
@@ -681,7 +682,7 @@ function PartAmount({ food, onAdd, onBack }: { food: Food; onAdd: (c: Component)
         type="button"
         className="btn btn-dark"
         disabled={!m}
-        onClick={() => m && qty !== null && onAdd({ foodId: food.id, name: food.name, amount: amountText(unit, qty), macros: m })}
+        onClick={() => m && qty !== null && onAdd({ foodId: isIngredientId(food.id) ? null : food.id, name: food.name, amount: amountText(unit, qty), macros: m })}
       >
         Thêm vào món
       </button>

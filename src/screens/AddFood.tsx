@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MutableRefObject } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useApp } from '../data/AppData';
+import { INGREDIENTS, ingredientForLibrary, ingredientsNotIn, isIngredientId } from '../data/ingredients';
 import type { Food, Macros, Meal, NewEntry } from '../data/types';
 import { targetsFor } from '../lib/calc';
 import { addDays, defaultMeal, fmtDayLabel, fmtInt, fmtShortDate, parseViNumber } from '../lib/format';
 import { defaultUnit, entryMacros, sumMacros, unitText } from '../lib/portion';
-import { searchFoods } from '../lib/search';
+import { foldVi, searchFoods } from '../lib/search';
 import { ErrorNote } from '../ui/ErrorNote';
 import { TRUST_LABEL } from '../ui/labels';
 import { Icon } from '../ui/icons';
@@ -49,9 +50,13 @@ export function AddFood() {
   const [tab, setTab] = useState<Tab>('recent');
   const linkedFood = params.get('food');
   const linkedAddOns = params.getAll('addon');
+  // Tìm cả trong nguyên liệu sống có sẵn (thịt, rau…) mà kho chưa có
+  const pool = useMemo(() => [...foods, ...ingredientsNotIn(foods)], [foods]);
+  const foodsRef = useRef(foods);
+  foodsRef.current = foods;
   const [picked, setPicked] = useState<string | null>(() => {
     if (linkedFood) return linkedFood;
-    const first = params.get('q')?.trim() ? searchFoods(foods, params.get('q')!, 1)[0] : undefined;
+    const first = params.get('q')?.trim() ? searchFoods(pool, params.get('q')!, 1)[0] : undefined;
     return first?.id ?? null;
   });
   const [retry, setRetry] = useState<(() => void) | null>(null);
@@ -62,7 +67,7 @@ export function AddFood() {
   const addressNow = `/add?${new URLSearchParams({ meal, ...(isToday ? {} : { date }), ...(query ? { q: query } : {}) })}`;
   const createLink = `/library/new?${new URLSearchParams({ ...(query ? { name: query } : {}), back: addressNow })}`;
   const list = useMemo(() => {
-    if (query) return searchFoods(foods, query, 20);
+    if (query) return searchFoods(pool, query, 20);
     if (tab === 'fav') return foods.filter((f) => f.favorite);
     if (tab === 'combo') return foods.filter((f) => f.isCombo);
     if (tab === 'quick') return [];
@@ -70,11 +75,11 @@ export function AddFood() {
       .filter((f) => f.lastEatenAt)
       .sort((a, b) => (b.lastEatenAt ?? '').localeCompare(a.lastEatenAt ?? ''));
     return recent.length ? recent.slice(0, 20) : [...foods].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-  }, [foods, query, tab]);
+  }, [foods, pool, query, tab]);
 
   if (!profile) return null;
 
-  const food = foods.find((f) => f.id === picked) ?? null;
+  const food = foods.find((f) => f.id === picked) ?? INGREDIENTS.find((f) => f.id === picked) ?? null;
   const mealInfo = MEALS.find((m) => m.meal === meal)!;
   const back = isToday ? '/' : `/?date=${date}`;
   const dayEntries = entries.filter((e) => e.date === date);
@@ -96,6 +101,12 @@ export function AddFood() {
       },
     });
     navigate(back, { replace: true });
+  };
+  /** Nguyên liệu có sẵn: chép vào kho lần đầu ghi (có rồi thì dùng lại, kể cả khi lưu lần trước bị lỗi) */
+  const inLibrary = async (f: Food, patch: Partial<Food> = {}): Promise<Food> => {
+    if (!isIngredientId(f.id)) return f;
+    const have = foodsRef.current.find((x) => foldVi(x.name) === foldVi(f.name));
+    return have ?? (await actions.saveFood(ingredientForLibrary(f, patch)));
   };
   const addOne = async (n: NewEntry) => {
     const e = await actions.addEntry(n);
@@ -135,7 +146,7 @@ export function AddFood() {
     setQ(v);
     if (tab === 'quick') setTab('recent');
     if (!v.trim()) return; // xoá ô tìm: giữ món đang chọn
-    setPicked(searchFoods(foods, v, 1)[0]?.id ?? null);
+    setPicked(searchFoods(pool, v, 1)[0]?.id ?? null);
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -284,9 +295,15 @@ export function AddFood() {
           goal={goal}
           initialAddOns={food.id === linkedFood ? linkedAddOns : []}
           saveRef={saveRef}
-          onSave={(n) => addOne({ ...n, date, meal })}
+          onSave={async (n) => {
+            const f = await inLibrary(food);
+            await addOne({ ...n, foodId: f.id, date, meal });
+          }}
           onFavorite={() =>
-            void actions.saveFood({ ...food, favorite: !food.favorite }).catch(() => toast({ message: SAVE_FAILED }))
+            void (isIngredientId(food.id)
+              ? inLibrary(food, { favorite: true }).then((f) => setPicked(f.id))
+              : actions.saveFood({ ...food, favorite: !food.favorite })
+            ).catch(() => toast({ message: SAVE_FAILED }))
           }
         />
       ) : (
@@ -376,7 +393,7 @@ function Detail({ food, mealLabel, eaten, goal, initialAddOns, saveRef, onSave, 
           {unit && (
             <span className="muted">
               {unit.label}
-              {unit.grams ? ` ≈ ${fmtInt(unit.grams)} g` : ''}
+              {unit.grams && !unit.label.startsWith(`${fmtInt(unit.grams)} g`) ? ` ≈ ${fmtInt(unit.grams)} g` : ''}
             </span>
           )}
         </div>
