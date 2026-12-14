@@ -106,3 +106,12 @@ export function fmtAgo(date: string | null, today: string): string {
   if (n < 60) return `${Math.floor(n / 7)} tuần trước`;
   return `${Math.floor(n / 30)} tháng trước`;
 }
+
+/** Đã bao lâu kể từ một mốc (mili giây): "vừa xong" · "2 phút trước" · "3 giờ trước" · "2 ngày trước". */
+export function fmtSince(thenMs: number, nowMs: number): string {
+  const s = Math.max(0, (nowMs - thenMs) / 1000);
+  if (s < 60) return 'vừa xong';
+  if (s < 3600) return `${Math.floor(s / 60)} phút trước`;
+  if (s < 86400) return `${Math.floor(s / 3600)} giờ trước`;
+  return `${Math.floor(s / 86400)} ngày trước`;
+}

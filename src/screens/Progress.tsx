@@ -103,12 +103,14 @@ function ProgressView({ profile }: { profile: Profile }) {
   else if (!forecast?.date) forecastText = `Dự kiến chạm ${goal} kg: chưa dự đoán được, xu hướng chưa giảm`;
   else forecastText = `Dự kiến chạm ${goal} kg: khoảng ${fmtMonthPart(forecast.date)}${forecast.tet ? ' (đã tính tuần Tết)' : ''}`;
 
-  // Thẻ số đo & thói quen
+  // Thẻ số đo & thói quen (công thức Navy ở đây là bản cho nam)
   const waist = latest(measurements, today, (m) => m.waistCm);
   const neck = latest(measurements, today, (m) => m.neckCm);
   const goalWaist = profile.goalWaistCm ?? 82;
   const fat =
-    waist && neck && profile.heightCm && waist.last > neck.last ? navyBodyFat(waist.last, neck.last, profile.heightCm) : null;
+    profile.sex === 'male' && waist && neck && profile.heightCm && waist.last > neck.last
+      ? navyBodyFat(waist.last, neck.last, profile.heightCm)
+      : null;
   const protein7 = useMemo(() => {
     const from7 = addDays(today, -7);
     const byDay = new Map<string, number>();

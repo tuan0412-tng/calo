@@ -112,3 +112,9 @@ test('no waist measured yet: the card offers to open the weight sheet', async ()
   await user.click(within(waist).getByRole('button', { name: 'Đo vòng bụng' }));
   expect(await screen.findByRole('dialog', { name: 'Cân sáng nay' })).toBeInTheDocument();
 });
+
+test('% mỡ uses the Navy formula for men, so it is hidden for a female profile', async () => {
+  setup('2027-01-04', { edit: (d) => void (d.profile = { ...d.profile!, sex: 'female' }) });
+  expect(await screen.findByRole('region', { name: 'Vòng bụng' })).toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: '% mỡ ước tính' })).not.toBeInTheDocument();
+});

@@ -1,5 +1,5 @@
 import {
-  adaptiveTdee, carbFor, computeTargets, DEFICIT, forecastDate, MIN_KCAL, navyBodyFat, trendAt, trendSeries, weeklyRate, targetsFor,
+  adaptiveTdee, carbFor, computeTargets, DEFICIT, kcalForRate, forecastDate, MIN_KCAL, navyBodyFat, trendAt, trendSeries, weeklyRate, targetsFor,
   type TrendRow,
 } from '../src/lib/calc';
 import { addDays } from '../src/lib/format';
@@ -21,6 +21,11 @@ describe('computeTargets', () => {
   });
   test('deficits per rate', () => {
     expect(DEFICIT).toEqual({ slow: 300, medium: 500, fast: 750 });
+  });
+  test('kcalForRate: a new pace on a known TDEE, rounded to 50, never under 1.500', () => {
+    expect(kcalForRate(2180, 'slow')).toBe(1900);
+    expect(kcalForRate(2300, 'medium')).toBe(1800);
+    expect(kcalForRate(1900, 'fast')).toBe(1500);
   });
 });
 

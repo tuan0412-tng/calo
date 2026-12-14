@@ -24,11 +24,16 @@ export function carbFor(kcal: number, protein: number, fat: number): number {
   return Math.max(0, roundTo((kcal - protein * 4 - fat * 9) / 4, 5));
 }
 
+/** Calo mục tiêu cho một tốc độ giảm khi đã biết TDEE (vd TDEE thật từ check-in): làm tròn 50, không dưới 1.500. */
+export function kcalForRate(tdee: number, rate: Rate): number {
+  return Math.max(MIN_KCAL, roundTo(tdee - DEFICIT[rate], 50));
+}
+
 export function computeTargets(p: TargetInput, today: Date): { bmr: number; tdee: number; targets: Macros } {
   const age = Number(localDateKey(today).slice(0, 4)) - p.birthYear;
   const bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * age + (p.sex === 'male' ? 5 : -161);
   const tdee = roundTo(bmr * p.activity, 100);
-  const kcal = Math.max(MIN_KCAL, roundTo(tdee - DEFICIT[p.rate], 50));
+  const kcal = kcalForRate(tdee, p.rate);
   const protein = roundTo(2.2 * p.goalKg, 5);
   const fat = roundTo(0.8 * p.weightKg, 5);
   return { bmr: Math.round(bmr), tdee, targets: { kcal, protein, carb: carbFor(kcal, protein, fat), fat } };

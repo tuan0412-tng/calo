@@ -33,7 +33,8 @@ test('signing in with an existing profile opens Today', async () => {
 
 test('signed in without a profile: first-time setup', async () => {
   renderApp('/', { store: new MemoryStore({ session: { email: 'ban@calo.app' } }) });
-  expect(await screen.findByRole('heading', { name: /Thiết lập/ })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Chào bạn', level: 1 })).toBeInTheDocument();
+  expect(screen.getByText('Bước 1/3')).toBeInTheDocument();
 });
 
 test('a broken Vercel configuration is explained instead of a blank page', () => {
