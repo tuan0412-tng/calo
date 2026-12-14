@@ -563,3 +563,67 @@ fieldset.plain legend { padding: 0; margin-bottom: 8px; }
   .ef { padding-top: 4px; }
   .ef .seg { background: var(--card); }
 }
+
+/* ---------- Tiến độ ---------- */
+.pg { display: flex; flex-direction: column; gap: 16px; }
+.pg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pg-sub { font-size: 14px; margin-top: 4px; }
+.pg-stats, .pg-stats dd { margin: 0; }
+.pg-chart { display: flex; flex-direction: column; gap: 12px; }
+.pg-chart-head { display: flex; flex-direction: column; gap: 14px; }
+.pg-label { font-size: 13px; font-weight: 500; color: var(--muted); }
+.pg-big { font-size: 40px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pg-big span { font-size: 18px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.pg-line { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+.pg-chart .seg { background: var(--card-2); }
+.pg-range button { height: 34px; font-size: 13px; }
+.pg-chart .trend-line { vector-effect: non-scaling-stroke; stroke-width: 2.5; }
+.pg-axis { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
+.pg-forecast { font-size: 14px; font-weight: 500; padding-top: 12px; border-top: 1px solid var(--line); }
+.pg-side { display: flex; flex-direction: column; gap: 16px; }
+.pg-warn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pg-warn .note { background: var(--warn-chip); color: var(--warn); }
+.pg-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pg-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--r-inner); }
+.pg-card-title { font-size: 13px; font-weight: 500; color: var(--muted); }
+.pg-card-num { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.pg-card-sub { font-size: 12px; color: var(--muted); }
+.pg-card .btn { margin-top: 6px; align-self: flex-start; }
+.ci { display: flex; flex-direction: column; gap: 12px; }
+.ci-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.ci-title { font-size: 17px; font-weight: 600; }
+.ci-chip { font-size: 12px; padding: 4px 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.14); }
+.ci-text { font-size: 15px; line-height: 1.5; }
+.ci-offer { display: flex; flex-direction: column; gap: 2px; }
+.ci-label { font-size: 12px; color: #C2C9D1; }
+.ci-big { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.ci-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ci-keep { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+.pg-weeks { display: flex; flex-direction: column; gap: 12px; }
+.pg-table { min-width: 600px; }
+.pg-table th[scope='row'] { font-weight: 500; white-space: nowrap; }
+.pg-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 899.98px) {
+  .pg-cards { order: -1; }
+}
+
+@media (min-width: 900px) {
+  .pg {
+    display: grid; gap: 20px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "head head" "stats stats" "chart side" "weeks side";
+  }
+  .pg-head { grid-area: head; }
+  .pg-sub { font-size: 15px; }
+  .pg-stats { grid-area: stats; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .pg-stats > div { background: var(--card-2); border-radius: var(--r-inner); padding: 18px 20px; }
+  .pg-stats dt { font-size: 13px; color: var(--muted); }
+  .pg-stats dd { margin-top: 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .pg-chart { grid-area: chart; padding: 24px; }
+  .pg-chart-head { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .pg-chart .seg { background: var(--card); min-width: 280px; }
+  .pg-side { grid-area: side; }
+  .pg-weeks { grid-area: weeks; }
+}

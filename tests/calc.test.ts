@@ -93,6 +93,7 @@ describe('adaptiveTdee', () => {
     expect(r.avgKcal).toBe(1850);
     expect(r.avgProtein).toBe(112);
     expect(r.daysComplete).toBe(14);
+    expect(r.windowDays).toBe(14);
     expect(r.trendStart).toBeCloseTo(67.2, 6);
     expect(r.trendEnd).toBeCloseTo(66.6, 6);
     expect(Math.abs(r.observed - 2180)).toBeLessThanOrEqual(5);

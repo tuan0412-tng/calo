@@ -80,6 +80,8 @@ export type AdaptiveResult =
       avgKcal: number;
       avgProtein: number;
       daysComplete: number;
+      /** Số ngày được tính trong cửa sổ (không kể ngày Tết/nghỉ) */
+      windowDays: number;
       trendStart: number;
       trendEnd: number;
       proposedKcal: number;
@@ -141,6 +143,7 @@ export function adaptiveTdee(input: AdaptiveInput): AdaptiveResult {
     avgKcal: Math.round(avgKcal),
     avgProtein: Math.round(avgProtein),
     daysComplete: complete.length,
+    windowDays: eligible.length,
     trendStart,
     trendEnd,
     proposedKcal,
