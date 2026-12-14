@@ -35,6 +35,27 @@ const optionUnit = (f: Food) => {
 };
 const MOBILE = '(max-width: 899.98px)';
 
+/**
+ * Điện thoại: ô tìm và Trưa/Tối/Phụ nằm dưới đáy. Khi bàn phím mở (iOS không co màn hình lại),
+ * --kb là chiều cao bàn phím để thanh dưới nâng lên ngay trên bàn phím.
+ */
+function useKeyboardInset() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement.style;
+    if (!vv) return;
+    const set = () => root.setProperty('--kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+    set();
+    vv.addEventListener('resize', set);
+    vv.addEventListener('scroll', set);
+    return () => {
+      vv.removeEventListener('resize', set);
+      vv.removeEventListener('scroll', set);
+      root.removeProperty('--kb');
+    };
+  }, []);
+}
+
 export function AddFood() {
   const { profile, foods, entries, days, now, actions } = useApp();
   const { date, isToday } = useViewDate();
@@ -60,6 +81,7 @@ export function AddFood() {
     return first?.id ?? null;
   });
   const [retry, setRetry] = useState<(() => void) | null>(null);
+  useKeyboardInset();
   const saveRef = useRef<(() => void) | null>(null);
 
   const query = q.trim();

@@ -163,3 +163,23 @@ test('a failed save of a raw cut is retried without copying it into the library 
   expect(add).toHaveBeenCalledTimes(2);
   expect((await store.listFoods()).filter((f) => f.name === 'Ức gà bỏ da (sống)')).toHaveLength(1);
 });
+
+test('the bottom search bar rides above the phone keyboard', async () => {
+  const listeners: Record<string, () => void> = {};
+  const vv = { height: 844, offsetTop: 0, addEventListener: (t: string, f: () => void) => (listeners[t] = f), removeEventListener: vi.fn() };
+  Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+  try {
+    const { unmount } = renderApp('/add');
+    await screen.findByRole('searchbox', { name: 'Tìm món' });
+    const kb = () => document.documentElement.style.getPropertyValue('--kb');
+    expect(kb()).toBe('0px');
+    vv.height = 508; // bàn phím mở, cao 336 px
+    listeners.resize();
+    expect(kb()).toBe('336px');
+    unmount();
+    expect(kb()).toBe('');
+  } finally {
+    Reflect.deleteProperty(window, 'visualViewport');
+  }
+});
