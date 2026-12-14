@@ -1,0 +1,57 @@
+/* =====================================================================
+   Chuyển động: nhẹ, nhanh (150–300 ms), chỉ dùng transform/opacity để mượt trên điện thoại.
+   Ai bật "Giảm chuyển động" trong máy thì tắt hết (cuối file).
+   ===================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Chuyển màn: màn mới trồi nhẹ lên */
+.shell-main > :not(.offline-banner) { animation: page-in 0.26s var(--ease-out) both; }
+.center-screen, .ob { animation: fade-in 0.3s var(--ease-soft) both; }
+
+/* Tấm trượt: nền mờ dần, tấm trượt từ dưới lên (máy tính: nảy nhẹ giữa màn) */
+.sheet-backdrop { animation: fade-in 0.2s var(--ease-soft) both; }
+.sheet { animation: sheet-up 0.32s var(--ease-out) both; }
+@media (min-width: 900px) { .sheet { animation: pop-in 0.24s var(--ease-out) both; } }
+
+/* Thông báo dưới đáy */
+.toast { animation: pop-in 0.26s var(--ease-out) both; }
+
+/* Bấm món trong danh sách: phần chi tiết hiện mượt, không nhảy */
+.a-detail, .a-side, .lib-side > *, .lib-raw { animation: rise-in 0.22s var(--ease-out) both; }
+.form-error, .error-note, .note { animation: rise-in 0.2s var(--ease-out) both; }
+
+/* Nút, chip, tab: đổi màu mượt + lún nhẹ khi bấm */
+.btn, .pill, .addon, .icon-btn, .seg button, .tabs button, .serving button, .week-day, .week-step,
+.navbar-item, .navbar-add, .food-opt, .list-row, .link-btn, .lib-table tbody tr {
+  transition: background-color 0.18s var(--ease-soft), color 0.18s var(--ease-soft), border-color 0.18s var(--ease-soft),
+    box-shadow 0.18s var(--ease-soft), opacity 0.18s var(--ease-soft), transform 0.14s var(--ease-soft);
+}
+.btn:not(:disabled):active, .pill:active, .addon:active, .icon-btn:active, .seg button:active,
+.tabs button:active, .serving button:active, .week-day:not(:disabled):active, .navbar-add:active {
+  transform: scale(0.96);
+}
+.food-opt:active, .list-row:active { transform: scale(0.99); }
+
+/* Ô nhập: viền sáng dần khi chọn */
+input, select, textarea, .search { transition: border-color 0.18s var(--ease-soft), box-shadow 0.18s var(--ease-soft), background-color 0.18s var(--ease-soft); }
+
+/* Thanh và vòng tiến độ: chạy tới số mới thay vì nhảy */
+.bar > span { transition: width 0.6s var(--ease-out); }
+.ring-fill { transition: stroke-dasharray 0.7s var(--ease-out), stroke 0.3s var(--ease-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

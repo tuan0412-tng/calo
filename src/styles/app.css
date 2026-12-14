@@ -423,6 +423,10 @@ fieldset.plain legend { padding: 0; margin-bottom: 8px; }
 .a-side { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 
 @media (max-width: 899.98px) {
+  /* Thêm món: nền phía sau trang tối theo nửa trên, kéo quá đầu không lộ khoảng sáng */
+  html.dark-top { background: #1A1F26; overscroll-behavior-y: none; }
+  html.dark-top body { background: linear-gradient(#1A1F26 0 120px, var(--bg) 120px); min-height: 100dvh; }
+
   /* nửa trên tối như bản vẽ: tìm, tab, danh sách */
   .a-top {
     margin: calc(-20px - env(safe-area-inset-top)) -20px 0;
@@ -449,19 +453,6 @@ fieldset.plain legend { padding: 0; margin-bottom: 8px; }
   .a-top .a-none, .a-top .quick .small { color: #C9D1DA; }
   .food-list { max-height: 46dvh; overflow-y: auto; }
   .a-detail { padding: 4px 2px 8px; }
-
-  /* Thanh dưới cho ngón cái: Trưa/Tối/Phụ + ô tìm, nâng lên trên bàn phím (--kb) */
-  .add { --dock-h: calc(142px + env(safe-area-inset-bottom)); padding-bottom: calc(var(--dock-h) - 4px); }
-  .add::after {
-    content: ''; position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30;
-    height: var(--dock-h); background: #1A1F26; border-radius: 26px 26px 0 0;
-    box-shadow: 0 -8px 24px rgba(16, 24, 40, 0.16); pointer-events: none;
-  }
-  .a-top .a-meals, .a-top .a-search { position: fixed; left: 16px; right: 16px; z-index: 31; }
-  .a-top .a-search { bottom: calc(var(--kb, 0px) + env(safe-area-inset-bottom) + 14px); }
-  .a-top .a-meals { bottom: calc(var(--kb, 0px) + env(safe-area-inset-bottom) + 76px); background: rgba(255, 255, 255, 0.12); }
-  .a-top .a-meals button { height: 40px; font-size: 15px; }
-  .a-top .search { background: rgba(255, 255, 255, 0.12); }
   .detail-head { align-items: center; text-align: center; }
 }
 

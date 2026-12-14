@@ -164,22 +164,20 @@ test('a failed save of a raw cut is retried without copying it into the library 
   expect((await store.listFoods()).filter((f) => f.name === 'Ức gà bỏ da (sống)')).toHaveLength(1);
 });
 
-test('the bottom search bar rides above the phone keyboard', async () => {
-  const listeners: Record<string, () => void> = {};
-  const vv = { height: 844, offsetTop: 0, addEventListener: (t: string, f: () => void) => (listeners[t] = f), removeEventListener: vi.fn() };
-  Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
-  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+test('on Thêm món the page behind and the status bar turn dark, and go back when leaving', async () => {
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = '#E7EBEF';
+  document.head.append(meta);
   try {
     const { unmount } = renderApp('/add');
     await screen.findByRole('searchbox', { name: 'Tìm món' });
-    const kb = () => document.documentElement.style.getPropertyValue('--kb');
-    expect(kb()).toBe('0px');
-    vv.height = 508; // bàn phím mở, cao 336 px
-    listeners.resize();
-    expect(kb()).toBe('336px');
+    expect(document.documentElement).toHaveClass('dark-top');
+    expect(meta.content).toBe('#1A1F26');
     unmount();
-    expect(kb()).toBe('');
+    expect(document.documentElement).not.toHaveClass('dark-top');
+    expect(meta.content).toBe('#E7EBEF');
   } finally {
-    Reflect.deleteProperty(window, 'visualViewport');
+    meta.remove();
   }
 });

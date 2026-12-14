@@ -34,24 +34,22 @@ const optionUnit = (f: Food) => {
   return u ? unitText(u) : '';
 };
 const MOBILE = '(max-width: 899.98px)';
+const DARK = '#1A1F26';
 
 /**
- * Điện thoại: ô tìm và Trưa/Tối/Phụ nằm dưới đáy. Khi bàn phím mở (iOS không co màn hình lại),
- * --kb là chiều cao bàn phím để thanh dưới nâng lên ngay trên bàn phím.
+ * Nửa trên màn Thêm món màu tối: nền phía sau trang và thanh trạng thái cũng tối theo,
+ * để kéo quá đầu trang không lộ ra khoảng sáng. Rời màn thì trả lại như cũ.
  */
-function useKeyboardInset() {
+function useDarkTop() {
   useEffect(() => {
-    const vv = window.visualViewport;
-    const root = document.documentElement.style;
-    if (!vv) return;
-    const set = () => root.setProperty('--kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
-    set();
-    vv.addEventListener('resize', set);
-    vv.addEventListener('scroll', set);
+    const root = document.documentElement;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = meta?.content;
+    root.classList.add('dark-top');
+    if (meta) meta.content = DARK;
     return () => {
-      vv.removeEventListener('resize', set);
-      vv.removeEventListener('scroll', set);
-      root.removeProperty('--kb');
+      root.classList.remove('dark-top');
+      if (meta && before !== undefined) meta.content = before;
     };
   }, []);
 }
@@ -81,7 +79,7 @@ export function AddFood() {
     return first?.id ?? null;
   });
   const [retry, setRetry] = useState<(() => void) | null>(null);
-  useKeyboardInset();
+  useDarkTop();
   const saveRef = useRef<(() => void) | null>(null);
 
   const query = q.trim();
