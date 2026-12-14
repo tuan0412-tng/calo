@@ -18,3 +18,9 @@ test('refuses secret keys in the browser', () => {
   expect(checkConfig('https://abcd.supabase.co', 'sb_secret_abc')).toMatch(/bí mật/);
   expect(checkConfig('https://abcd.supabase.co', jwt('service_role'))).toMatch(/bí mật/);
 });
+
+test('Vercel builds with Vite and serves dist/, whatever the project settings guessed', async () => {
+  const { readFileSync } = await import('node:fs');
+  const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  expect(vercel).toMatchObject({ framework: 'vite', buildCommand: 'npm run build', outputDirectory: 'dist' });
+});
