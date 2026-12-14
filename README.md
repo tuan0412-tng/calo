@@ -134,3 +134,7 @@ design/                bản thiết kế các màn (điện thoại và máy t�
 - Trình duyệt chỉ nhận đúng 2 biến `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`, ngoài ra không có gì khác.
 - Bảng nào cũng bật Row Level Security, mỗi dòng chỉ đọc và ghi được khi `user_id = auth.uid()`. Kể cả khi ai đó có link app và khoá publishable, họ vẫn không đọc được dữ liệu của bạn.
 - Không commit file `.env` hay `.env.local` (đã có trong `.gitignore`).
+
+## Chat với Claude để ghi món
+
+Nhắn "trưa ăn 150g ba chỉ" trong app Claude là món được ghi vào app. Cài một lần, miễn phí: xem [docs/connector.md](docs/connector.md).
