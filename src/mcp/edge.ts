@@ -25,7 +25,7 @@ function sameSecret(a: string, b: string) {
 
 export async function route(req: Request, env: EdgeEnv, fetchFn: typeof fetch = fetch): Promise<Response> {
   if (!env.token || env.token.length < 24 || !env.url || !env.key) {
-    return new Response('Connector chưa cấu hình: đặt secret CALO_MCP_TOKEN (ít nhất 24 ký tự) trong Supabase → Edge Functions → Secrets.', { status: 500 });
+    return new Response('Connector chưa cấu hình: cần CALO_MCP_TOKEN (ít nhất 24 ký tự) và SUPABASE_SERVICE_ROLE_KEY trong biến môi trường (Vercel → Settings → Environment Variables).', { status: 500 });
   }
   const last = new URL(req.url).pathname.split('/').filter(Boolean).pop() ?? '';
   if (!sameSecret(last, env.token)) return new Response('Not found', { status: 404 });

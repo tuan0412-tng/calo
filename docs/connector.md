@@ -1,64 +1,57 @@
-# Chat với Claude để ghi món (connector Calo)
+# Nối Calo với Claude (chat là tự ghi vào app)
 
-Cài một lần (~10 phút, miễn phí). Sau đó trong app Claude bạn chỉ cần nhắn:
+Connector chạy **ngay trên Vercel, cùng tên miền với app** — không cần dịch vụ nào khác, miễn phí.
+Bạn chat với Claude kiểu "trưa nay ăn 1 bát phở bò với 1 cốc trà đá", Claude tự tra món, ghi vào nhật ký, báo lại còn bao nhiêu kcal/protein.
 
-- "trưa nay ăn 150g ba chỉ với 1 chén cơm"
-- "tối ăn phở bò tái tô lớn thêm 2 trứng"
-- "hôm nay còn bao nhiêu kcal, thiếu bao nhiêu protein?"
-- "sáng cân 67,4" · "tuần này ăn trung bình bao nhiêu?" · "xoá món bánh tráng vừa ghi"
+## 1. Tạo mã bí mật
 
-Claude tìm món trong kho của bạn (và 88 nguyên liệu sống), tính số y như app rồi ghi thẳng vào database. Mở app là thấy.
-
-## Bước 1 — Tạo mã bí mật
-
-Supabase → **SQL Editor** → chạy:
+Supabase → **SQL Editor**, chạy:
 
 ```sql
-select encode(extensions.gen_random_bytes(24), 'hex') as ma_bi_mat;
+select encode(extensions.gen_random_bytes(24), 'hex');
 ```
 
-Copy chuỗi 48 ký tự vừa ra. Đây là **chìa khoá** của connector — không gửi cho ai.
+Copy chuỗi 48 ký tự đó. Ai có mã này là ghi được vào nhật ký của bạn — giữ kín như mật khẩu.
 
-## Bước 2 — Lưu mã vào Supabase
+## 2. Thêm biến môi trường trên Vercel
 
-Supabase → **Edge Functions** → **Secrets** → *Add new secret*:
+Vercel → project calo → **Settings → Environment Variables**, thêm (Environment: Production):
 
-- Name: `CALO_MCP_TOKEN`
-- Value: chuỗi ở bước 1
+| Tên | Giá trị |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → khoá **secret** / `service_role`. Bật **Sensitive**. |
+| `CALO_MCP_TOKEN` | mã 48 ký tự ở bước 1 |
+| `CALO_USER_ID` | *(tuỳ chọn)* id tài khoản của bạn. Bỏ trống nếu database chỉ có một mình bạn. |
 
-→ **Save**.
+⚠️ Tên khoá **không được** bắt đầu bằng `VITE_` — biến `VITE_` bị nhét vào trang web, ai mở app cũng đọc được.
+URL Supabase lấy sẵn từ `VITE_SUPABASE_URL`, không cần thêm.
 
-## Bước 3 — Tạo function
+## 3. Deploy lại
 
-1. Mở file [`supabase/functions/calo-mcp/index.ts`](../supabase/functions/calo-mcp/index.ts) trên GitHub → nút **Raw** (hoặc **Copy raw file**) → copy toàn bộ.
-2. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
-3. Đặt tên function đúng là `calo-mcp`, xoá code mẫu, dán file vừa copy → **Deploy function**.
-4. Vào function `calo-mcp` → **Details** (hoặc *Settings*) → **tắt** "Verify JWT" / "Enforce JWT verification" → **Save**.
-   (Claude không gửi khoá Supabase, nên phải tắt; connector tự kiểm tra mã bí mật ở bước 1.)
+Vercel → **Deployments** → bản mới nhất → **⋯ → Redeploy** (biến mới chỉ có hiệu lực sau khi deploy lại).
 
-## Bước 4 — Thêm vào Claude
+Kiểm tra: mở `https://<tên-miền-app>/api/mcp/<mã>` trên trình duyệt → thấy **Method not allowed** là đúng (connector chỉ nhận POST).
 
-Địa chỉ connector của bạn:
+## 4. Thêm vào Claude
 
-```
-https://<project-ref>.supabase.co/functions/v1/calo-mcp/<mã-bí-mật>
-```
-
-`<project-ref>` là phần đầu của Project URL (giống `VITE_SUPABASE_URL` trên Vercel).
-
-Trên claude.ai (máy tính hoặc trình duyệt điện thoại): **Settings → Connectors → Add custom connector**
+Claude → **Settings → Connectors → Add custom connector**:
 
 - Name: `Calo`
-- URL: địa chỉ ở trên → **Add**
+- URL: `https://<tên-miền-app>/api/mcp/<mã>`
+- Để trống OAuth Client ID / Secret.
 
-Connector tự có trên app Claude điện thoại. Trong cuộc chat, bấm biểu tượng công cụ (＋ / ⚙) để chắc là **Calo** đang bật.
+Dùng tên miền cố định của project (dạng `calo-xxx.vercel.app`), không dùng link của từng bản deploy.
 
-Thử: *"hôm nay mình đã ăn gì?"*
+## Đổi mã / thu hồi
 
-## Lưu ý
+Đổi `CALO_MCP_TOKEN` trên Vercel → Redeploy → xoá connector cũ trong Claude, thêm lại với URL mới. URL cũ chết ngay.
 
-- **Địa chỉ connector = chìa khoá.** Ai có nó là ghi/đọc được nhật ký ăn của bạn. Lỡ lộ: đổi `CALO_MCP_TOKEN` ở bước 2 (tạo mã mới), rồi sửa URL trong Claude.
-- Khoá database (service role) chỉ nằm trong Supabase, không bao giờ ra ngoài.
-- App có nhiều tài khoản thì thêm secret `CALO_USER_ID` = User UID của bạn (Authentication → Users).
-- Khi connector được cập nhật (file `index.ts` đổi), dán lại file ở bước 3 là xong.
-- Báo lỗi "Chưa có hồ sơ nào": mở app, đăng nhập và làm xong bước thiết lập trước.
+## Claude làm được gì
+
+`get_day` (hôm nay ăn gì, còn bao nhiêu), `search_foods`, `log_food`, `log_custom` (món lạ, Claude tự ước lượng), `delete_entry`, `log_weight`, `get_history`.
+
+---
+
+### Cách cũ: Supabase Edge Function
+
+File `supabase/functions/calo-mcp/index.ts` vẫn được sinh ra (cùng mã nguồn). Không khuyên dùng: Claude hay đòi đăng nhập với tên miền `supabase.co`. Nếu đã tạo function `calo-mcp` trên Supabase, có thể xoá nó đi.

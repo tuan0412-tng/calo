@@ -1703,7 +1703,7 @@ function sameSecret(a, b) {
 	return diff === 0;
 }
 async function route(req, env, fetchFn = fetch) {
-	if (!env.token || env.token.length < 24 || !env.url || !env.key) return new Response("Connector chưa cấu hình: đặt secret CALO_MCP_TOKEN (ít nhất 24 ký tự) trong Supabase → Edge Functions → Secrets.", { status: 500 });
+	if (!env.token || env.token.length < 24 || !env.url || !env.key) return new Response("Connector chưa cấu hình: cần CALO_MCP_TOKEN (ít nhất 24 ký tự) và SUPABASE_SERVICE_ROLE_KEY trong biến môi trường (Vercel → Settings → Environment Variables).", { status: 500 });
 	if (!sameSecret(new URL(req.url).pathname.split("/").filter(Boolean).pop() ?? "", env.token)) return new Response("Not found", { status: 404 });
 	if (req.method !== "POST") return new Response("Method not allowed", {
 		status: 405,

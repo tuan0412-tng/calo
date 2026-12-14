@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { checkConfig, createStore } from '../src/data/createStore';
 
 // JWT giả có role trong phần giữa (không ký thật)
@@ -20,9 +21,22 @@ test('refuses secret keys in the browser', () => {
 });
 
 test('Vercel builds with Vite and serves dist/, whatever the project settings guessed', async () => {
-  const { readFileSync } = await import('node:fs');
+
   const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
   expect(vercel).toMatchObject({ framework: 'vite', buildCommand: 'npm run build', outputDirectory: 'dist' });
+});
+
+test('the app fallback leaves the connector and /.well-known alone', () => {
+  const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const spa = new RegExp(`^${vercel.rewrites[0].source}$`);
+  expect(spa.test('/library/abc')).toBe(true);
+  expect(spa.test('/')).toBe(true);
+  // Claude dò /.well-known để xem có cần đăng nhập không: phải là 404 thật, không phải trang app
+  expect(spa.test('/.well-known/oauth-protected-resource/api/mcp/abc')).toBe(false);
+  expect(spa.test('/.well-known/oauth-authorization-server')).toBe(false);
+  expect(spa.test('/api/mcp/abc')).toBe(false);
+  // service worker cũng không được trả trang app cho các địa chỉ này
+  expect(readFileSync('vite.config.ts', 'utf8')).toContain(String.raw`navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//]`);
 });
 
 const env = (url: string, key: string) => ({ VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key }) as unknown as ImportMetaEnv;

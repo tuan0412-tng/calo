@@ -27,3 +27,34 @@ test('the bundled file starts a server that answers Claude', async () => {
     vi.unstubAllGlobals();
   }
 });
+
+test('the Vercel connector file is up to date with src/mcp (run npm run build:mcp)', async () => {
+  const { TARGETS } = await import('../scripts/build-mcp.mjs' as string);
+  expect(readFileSync(TARGETS.vercel.out, 'utf8')).toBe(await bundleMcp('vercel'));
+}, 30_000);
+
+test('the Vercel connector answers on /api/mcp/<token> using Vercel environment variables', async () => {
+  const { TARGETS } = await import('../scripts/build-mcp.mjs' as string);
+  const saved = { ...process.env };
+  Object.assign(process.env, {
+    VITE_SUPABASE_URL: ' "https://abc.supabase.co/rest/v1/" ',
+    SUPABASE_SERVICE_ROLE_KEY: 'service',
+    CALO_MCP_TOKEN: TOKEN,
+    CALO_USER_ID: 'u1',
+  });
+  const seen: string[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (u: string) => (seen.push(String(u)), new Response('[]'))));
+  try {
+    const mod = await import(/* @vite-ignore */ `${TARGETS.vercel.out}?t=${Date.now()}`);
+    const ask = (token: string, body: unknown) =>
+      mod.POST(new Request(`https://calo.vercel.app/api/mcp/${token}`, { method: 'POST', body: JSON.stringify(body) })) as Promise<Response>;
+    expect((await ask('sai', { jsonrpc: '2.0', id: 1, method: 'ping' })).status).toBe(404);
+    const r = await ask(TOKEN, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_day', arguments: {} } });
+    expect((await r.json()).result.isError).toBeUndefined();
+    expect(seen[0]).toMatch(/^https:\/\/abc\.supabase\.co\/rest\/v1\/profiles\?/);
+    expect((await mod.GET(new Request(`https://calo.vercel.app/api/mcp/${TOKEN}`))).status).toBe(405);
+  } finally {
+    process.env = saved;
+    vi.unstubAllGlobals();
+  }
+});
